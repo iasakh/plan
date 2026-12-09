@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>План спортсмена · Редактор таблицы + экспорт XLSX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   --r:14px; --topbar:64px;
 }
 *{box-sizing:border-box; margin:0; padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{
   font-family:'Manrope',system-ui,'Segoe UI',sans-serif; color:var(--ink);
   background-color:var(--ice);
@@ -62,6 +62,11 @@ input,select{font-family:inherit; font-size:14px; color:var(--ink)}
 .save-dot{display:flex; align-items:center; gap:7px; color:#bcd0f2; font-size:12px; font-weight:600; white-space:nowrap}
 .save-dot i{width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,154,82,.55)}70%{box-shadow:0 0 0 8px rgba(24,154,82,0)}100%{box-shadow:0 0 0 0 rgba(24,154,82,0)}}
+
+/* Режим редактирования ячейки: всё лишнее сверху убирается, чтобы список был максимальным */
+body.cell-editing .topbar{display:none;}
+body.cell-editing .preview-card{position:static;}
+body.cell-editing{padding-top:8px;}
 
 /* ── Кнопки ── */
 .btn{display:inline-flex; align-items:center; gap:8px; border:none; border-radius:10px;
@@ -190,11 +195,11 @@ kbd{background:var(--ice2); border:1px solid var(--line); border-bottom-width:2p
 .empty p{font-size:13.5px; margin-bottom:18px}
 .empty .btn{margin:0 5px}
 
-/* ── Автокомплит ── */
+/* ── Автокомплит: всегда вниз, максимум высоты над клавиатурой ── */
 .cdrop{position:fixed; z-index:500; display:none; background:#fff; border:1.5px solid var(--navy2);
-  border-radius:11px; box-shadow:0 18px 44px rgba(13,27,46,.28); max-height:280px; overflow:auto; min-width:240px}
+  border-radius:11px; box-shadow:0 18px 44px rgba(13,27,46,.28); overflow:auto; min-width:240px}
 .cdrop .cd-opt{display:block; width:100%; text-align:left; border:none; background:transparent;
-  padding:9px 13px; font-size:13px; font-weight:600; color:var(--ink); border-left:3px solid transparent}
+  padding:12px 13px; font-size:14px; font-weight:600; color:var(--ink); border-left:3px solid transparent}
 .cdrop .cd-opt b{color:var(--red2)}
 .cdrop .cd-opt:hover,.cdrop .cd-opt.active{background:var(--blue-soft); border-left-color:var(--gold)}
 .cdrop .cd-more{padding:7px 13px; font-size:11px; font-weight:700; color:var(--mut); border-top:1px dashed var(--line); background:var(--ice); position:sticky; bottom:0}
@@ -236,7 +241,7 @@ footer .sep{color:var(--line)}
   .card-b{padding:14px}
 }
 
-/* ── ТЕЛЕФОН: каждый период — карточка, обе даты всегда на экране ── */
+/* ── ТЕЛЕФОН: карточки ── */
 @media (max-width:860px){
   .table-scroll{max-height:none; overflow:visible; padding:12px;}
   table{min-width:0; width:100%;}
@@ -244,7 +249,7 @@ footer .sep{color:var(--line)}
   tbody{display:block;}
   tbody tr{display:grid; grid-template-columns:1fr 1fr; gap:10px; position:relative;
     background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
-    padding:12px; margin:0 0 12px; box-shadow:var(--shadow);}
+    padding:12px; margin:0 0 12px; box-shadow:var(--shadow); scroll-margin-top:80px;}
   tbody tr:last-child{margin-bottom:0;}
   tbody tr.bad{border-color:var(--red-line); background:#fff7f8;
     box-shadow:inset 4px 0 0 var(--red), var(--shadow);}
@@ -262,7 +267,7 @@ footer .sep{color:var(--line)}
     letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin-bottom:4px;}
   td.num::before, td.c-act::before{content:none;}
   td input[type=date], td input[type=text]{width:100%; min-width:0; border:1.5px solid var(--line);
-    background:var(--ice); border-radius:9px; padding:9px 8px; font-size:13px;}
+    background:var(--ice); border-radius:9px; padding:10px 8px; font-size:14px;}
   td input:hover{border-color:var(--line); background:var(--ice);}
   td input:focus{border-color:var(--blue); background:#fff; box-shadow:0 0 0 3px rgba(47,107,255,.14);}
   td input:disabled{color:#b6c0d2; background:repeating-linear-gradient(45deg,#f6f8fc 0 6px,#eef2f9 6px 12px);}
@@ -278,7 +283,6 @@ footer .sep{color:var(--line)}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important; transition:none!important}
-  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -318,7 +322,7 @@ footer .sep{color:var(--line)}
       </div>
       <div class="field">
         <label for="fSport">Вид спорта</label>
-        <input id="fSport" type="text" list="dlSports" placeholder="Например: Го" autocomplete="off">
+        <input id="fSport" type="text" list="dlSports" placeholder="Например: Бокс" autocomplete="off">
       </div>
       <div class="field">
         <label for="fYear">Год плана</label>
@@ -390,7 +394,7 @@ footer .sep{color:var(--line)}
     </div>
     <div class="table-foot">
       <button class="btn btn-ghost btn-sm" id="btnAddBottom">＋ Добавить период</button>
-      <span class="hint">Строки сортируются по дате · город и мероприятие — поиск по первым буквам · справочники зашиты · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — период · <kbd>Ctrl</kbd>+<kbd>S</kbd> — экспорт · <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена</span>
+      <span class="hint">Ячейка встаёт наверх при вводе · меню всегда вниз · город и мероприятие — поиск по буквам · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — период · <kbd>Ctrl</kbd>+<kbd>S</kbd> — экспорт · <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена</span>
     </div>
   </section>
 
@@ -414,8 +418,7 @@ footer .sep{color:var(--line)}
 <script>
 (function(){
 'use strict';
-/* ═══ Справочники — редактирование из интерфейса отключено ═══ */
-const DAY = 86400000, LS_KEY = 'sportplan.editor.v3';
+const DAY = 86400000, LS_KEY = 'sportplan.editor.v4';
 const CITIES = Object.freeze(['-',
 'По назначению','Австралия, Голд-Кост','Австрия, Зальцбург','Азербайджан, Баку','Азербайджан, Габала','Албания, Дуррес','Албания, Тирана','Америка, Лос-Анджелес','Америка, Орландо','Армения, Ереван','Армения, Цахкадзор','Бахрейн, Манама','Беларусь, Брест','Беларусь, Минск','Беларусь, Могилёв','Беларусь, Солигорск','Бельгия, Вилрейк','Болгария, Варна','Болгария, София','Великобритания, Лондон','Великобритания, Манчестер','Венгрия, Будапешт','Германия, Берлин','Германия, Гамбург','Германия, Дюрен','Германия, Лейпциг','Германия, Мюнхен','Германия, Франкфурт','Греция, Афины','Греция, Крит','Греция, Олимпия','Грузия, Батуми','Грузия, Тбилиси','Грузия, Телави','Дания, Ольборг','Египет, Каир','Израиль, Эйлат','Индия, Гувахати','Индонезия, Джакарта','Ирландия, Дублин','Испания, Барселона','Испания, Гвадалахара','Испания, Ла-Корунья','Испания, Мадрид','Испания, Охен','Испания, Толедо','Италия, Бари','Италия, Больцано','Италия, Венеция','Италия, Езоло','Италия, Рим','Канада, Монреаль','Каракас, Венесуэла','Кипр, Ларнака','Кипр, Лимассол','Китай, Нанкин','Китай, Нингбо','Китай, Пекин','Китай, Санья','Китай, Тайюа́нь','Китай, Уси','Китай, Харбин','Китай, Шанхай','Колумбия, Кали','Корея, Муджу','Косово, Приштина','Кот-д’Ивуар, Абиджан','Кыргызстан, Бишкек','Кыргызстан, Иссык-Куль','Литва, Клайпеда','Мадрид, Испания','Малайзия, Куала-Лумпур','Марокко, Рабат','Мексика, Кинтана-Роо','Мексика, Пуэбла','Монголия, Улан-Батор','Норвегия, Фёрде','ОАЭ, Абу-Даби','ОАЭ, Дубай','ОАЭ, Фудже́йра','ОАЭ, Шарджа','Перу, Лима','Польша, Вроцлав','Польша, Замосць','Польша, Цеханув','Чехия, Прага','Россия, Абакан','Россия, Агафониха','Россия, Алексин','Россия, Алушта','Россия, Анапа','Россия, Анива','Россия, Артем','Россия, Архангельск','Россия, Архангельская','Россия, Барнаул','Россия, Белгород','Россия, Благовещенск','Россия, Большой Суходол','Россия, Бронницы','Россия, Брянск','Россия, Видное','Россия, Витязево','Россия, Владивосток','Россия, Владикавказ','Россия, Владимир','Россия, Волгоград','Россия, Волынщино','Россия, Воронеж','Россия, Глазов','Россия, Голиково ','Россия, Горнозаводск','Россия, Грозный','Россия, Гулькевич','Россия, Дмитров','Россия, Долинск','Россия, Екатеринбург','Россия, Елабуга','Россия, Елизово','Россия, Ессентуки','Россия, Жуковский','Россия, Зеленодольск','Россия, Игнатово','Россия, Ижевск','Россия, Иркутск','Россия, Казань','Россия, Калининград','Россия, Калуга','Россия, Каспийск','Россия, Кемерово','Россия, Киров','Россия, Кисловодск','Россия, Корсаков','Россия, Красногорск','Россия, Краснодар','Россия, Красноярск','Россия, Лабинск','Россия, Лобня','Россия, Люберцы','Россия, Майкоп','Россия, Малокурильское','Россия, Мамадыш','Россия, Матюшино','Россия, Мирный','Россия, Москва','Россия, Мытищи','Россия, Набережные Челны','Россия, Нальчик','Россия, Наро-Фоминск','Россия, Нижневартовск','Россия, Нижний Новгород','Россия, Новоивановское','Россия, Новосибирск','Россия, Новочебоксарск','Россия, Новый Уренгой','Россия, Ноябрьск','Россия, Одинцово','Россия, Омск','Россия, Орёл','Россия, Оренбург','Россия, Орехово-Зуево','Россия, Парамоново','Россия, Пенза','Россия, Петровское','Россия, Петрозаводск','Россия, Покровское','Россия, Поронайск','Россия, Ростов-на-Дону','Россия, Руза','Россия, Рязань','Россия, Салават','Россия, Самара','Россия, Санкт-Петербург','Россия, Саранск','Россия, Саратов','Россия, Светлогорск','Россия, Сириус','Россия, Славянск-на-Кубани','Россия, Смоленск','Россия, Солнечный','Россия, Сочи','Россия, Старый Оскол','Россия, Суздаль','Россия, Сукко','Россия, Сыктывкар','Россия, Таганрог','Россия, Тамбов','Россия, Тверь','Россия, Терскол','Россия, Тольятти','Россия, Томари','Россия, Тула','Россия, Тырныауз','Россия, Тюмень','Россия, Улан-Удэ','Россия, Ульяновск','Россия, Уссурийск','Россия, Уфа','Россия, Хабаровск','Россия, Ханты-Мансийск','Россия, Химки','Россия, Холмск','Россия, Чебоксары','Россия, Челябинск','Россия, Череповец','Россия, Черкесск','Россия, Чехов','Россия, Чита','Россия, Шахты','Россия, Эльбрус','Россия, Южно-Курильск','Россия, Южно-Сахалинск','Россия, Якутск','Румыния, Бухарест','Сербия, Белград','Сербия, Чачак','Тайвань, Таоюань','Тайланд, Чанг Май','Туркмения, Ашхабад','Турция, Анталья','Турция, Бурса','Турция, Мерсин','Турция, Стамбул','Узбекистан, Ташкент','Финляндия, Тампере','Франция, Лион','Франция, Париж','Франция, Шатору','Хорватия, Умаг','Чили, Сантьяго','Швейцария, Зурза','Швейцария, Монтрё','Швейцария, Цюрих','Швеция, Стокгольм','Эстония, Таллин','Япония, Окинава','Япония, Токио','Япония, Чиба']);
 const EVENTS = Object.freeze(['Спортивная подготовка (Сах)','Спортивная подготовка','Тренировочное мероприятие','Чемпионат ДФО (МР)','Первенство ДФО (МР)','Кубок ДФО (МР)','Межрегиональные соревнования (МР)','Чемпионат России (ВС)','Первенство России (ВС)','Кубок России (ВС)','Всероссийские соревнования (ВС)','УМО','отпуск','больничный','Международные соревнования (МС)','Чемпионат Европы (МС)','Первенство Европы (МС)','Кубок Европы (МС)','Чемпионат мира (МС)','Первенство мира (МС)','Кубок мира (МС)']);
@@ -440,7 +443,6 @@ const DEMO = [
   ['2027-12-08','2027-12-31','Россия, Холмск','Спортивная подготовка (Сах)','','']
 ];
 
-/* ═══ Утилиты ═══ */
 const $ = id => document.getElementById(id);
 const uid = () => 'r' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
 const pad = n => String(n).padStart(2,'0');
@@ -469,8 +471,7 @@ function flexDate(v){
   return null;
 }
 
-/* ═══ Состояние ═══ */
-let state = { athlete:'Фамилия', sport:'Вид спорта', year:2027,
+let state = { athlete:'Трамп', sport:'Вид спорта', year:2027,
   rows: DEMO.map(r=>({id:uid(), start:r[0], end:r[1], location:r[2], type:r[3], discipline:r[4], result:r[5]})) };
 const undoStack = [];
 let saveTimer = null;
@@ -486,7 +487,6 @@ function undo(){
   toast('Отменено: '+u.label,'ok');
 }
 
-/* ═══ Хранение ═══ */
 function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(()=>{
@@ -498,18 +498,27 @@ function save(){
 }
 function load(){
   try{
-    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem('sportplan.editor.v2') || localStorage.getItem('sportplan.editor.v1');
+    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem('sportplan.editor.v3') || localStorage.getItem('sportplan.editor.v2') || localStorage.getItem('sportplan.editor.v1');
     if(!raw) return;
     const s = JSON.parse(raw);
     if(s && Array.isArray(s.rows)){
       state.athlete = s.athlete ?? state.athlete; state.sport = s.sport ?? state.sport;
       state.year = s.year ?? state.year;
       state.rows = s.rows.filter(r=>r&&r.id);
+      /* миграция примера: Пальшин/Фамилия → Трамп, 2026 → 2027 */
+      if(['Пальшин','Фамилия',''].includes(state.athlete)) state.athlete='Трамп';
+      if(state.year===2026){
+        state.year=2027;
+        state.rows.forEach(r=>{
+          const a=pISO(r.start), b=pISO(r.end);
+          if(a){ a.setFullYear(2027); r.start=iso(a); }
+          if(b){ b.setFullYear(2027); r.end=iso(b); }
+        });
+      }
     }
   }catch(e){}
 }
 
-/* ═══ Тосты / модалка ═══ */
 function toast(msg, kind, actionLabel, actionFn){
   const box = $('toasts'); const t = document.createElement('div');
   t.className = 'toast ' + (kind||'');
@@ -539,7 +548,6 @@ function confirmModal(title, text, okLabel, onOk){
   sc.querySelector('[data-ok]').focus();
 }
 
-/* ═══ Сортировка ═══ */
 function sortRows(){
   const idx = new Map(state.rows.map((r,i)=>[r.id,i]));
   state.rows.sort((a,b)=>{
@@ -550,7 +558,6 @@ function sortRows(){
   });
 }
 
-/* ═══ Автообъединение ═══ */
 function mergeAdjacent(withUndo){
   sortRows();
   let count=0, survivor=null, mergedName='';
@@ -575,7 +582,6 @@ function mergeAdjacent(withUndo){
   return {count, survivor};
 }
 
-/* ═══ Валидация ═══ */
 function validate(){
   const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
   const flags=new Map(); const issues=[]; const gapZones=[];
@@ -659,7 +665,6 @@ function validate(){
     errCount:issues.length, covered, total, coverage:Math.min(100,Math.round(covered/total*100))};
 }
 
-/* ═══ Статус + блокировка экспорта ═══ */
 function refreshValidation(){
   const v=validate();
   lastIssues=v.issues; issueCursor=0;
@@ -708,7 +713,29 @@ function refreshValidation(){
 }
 function flashRow(tr){ tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); }
 
-/* ═══ Универсальный автокомплит ═══ */
+/* ═══ Выравнивание именно редактируемой ЯЧЕЙКИ под самый верх ═══ */
+function alignCellToTop(inp){
+  if(!inp) return;
+  const tb=document.querySelector('.topbar');
+  const thead=document.querySelector('thead');
+  const sc=$('tableScroll');
+  const tbVisible = tb && getComputedStyle(tb).display!=='none';
+  const theadVisible = thead && getComputedStyle(thead).display!=='none';
+  const theadH = theadVisible ? thead.offsetHeight : 0;
+  const offset = 8 + (tbVisible ? tb.offsetHeight+8 : 0) + theadH;
+  if(sc && sc.scrollHeight > sc.clientHeight + 4){
+    const scRect=sc.getBoundingClientRect();
+    const r0=inp.getBoundingClientRect();
+    sc.scrollTop += (r0.top - scRect.top) - theadH - 6;
+  }
+  const r=inp.getBoundingClientRect();
+  const target=Math.max(0, window.scrollY + r.top - offset);
+  window.scrollTo({top:target, behavior:'auto'});
+}
+function enterCellEdit(){ document.body.classList.add('cell-editing'); }
+function leaveCellEdit(){ document.body.classList.remove('cell-editing'); }
+
+/* ═══ Универсальный автокомплит: меню всегда вниз ═══ */
 function createCombo(opts){
   const drop = opts.drop;
   const C = { input:null, row:null, tr:null, items:[], active:-1, open:false };
@@ -731,7 +758,7 @@ function createCombo(opts){
     if(!C.items.length){
       drop.innerHTML='<div class="cd-none">Ничего не найдено. В справочнике '+items().length+' — уточните запрос.</div>';
     } else {
-      const show=C.items.slice(0,60);
+      const show=C.items.slice(0,80);
       show.forEach((v,i)=>{
         const b=document.createElement('button'); b.type='button'; b.className='cd-opt'+(i===C.active?' active':'');
         const label=optLabel(v);
@@ -744,8 +771,8 @@ function createCombo(opts){
         drop.appendChild(b);
       });
       const m=document.createElement('div'); m.className='cd-more';
-      m.textContent = C.items.length>60
-        ? `показано 60 из ${C.items.length} — уточните запрос · всего в справочнике ${items().length}`
+      m.textContent = C.items.length>80
+        ? `показано 80 из ${C.items.length} — уточните запрос · всего ${items().length}`
         : `найдено ${C.items.length} · всего в справочнике ${items().length}`;
       drop.appendChild(m);
     }
@@ -755,10 +782,12 @@ function createCombo(opts){
     if(!C.input) return;
     const r=C.input.getBoundingClientRect();
     const w=Math.max(r.width,260);
-    drop.style.minWidth=Math.min(w,window.innerWidth-16)+'px'; drop.style.maxWidth=Math.min(400,window.innerWidth-16)+'px';
-    const dh=Math.min(drop.scrollHeight+4,280);
-    let top=r.bottom+4;
-    if(top+dh>window.innerHeight-8) top=Math.max(8, r.top-dh-4);
+    drop.style.minWidth=Math.min(w,window.innerWidth-16)+'px';
+    drop.style.maxWidth=Math.min(420,window.innerWidth-16)+'px';
+    const top=r.bottom+4;
+    const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+    const maxH=Math.max(150, vh-top-10);
+    drop.style.maxHeight=maxH+'px';
     let left=Math.min(r.left, window.innerWidth-w-8);
     drop.style.top=top+'px'; drop.style.left=Math.max(8,left)+'px';
   }
@@ -776,6 +805,7 @@ function createCombo(opts){
       inp.value=display(v);
       opts.apply(row, tr, inp);
     } else inp.value=display(v);
+    leaveCellEdit();
     inp.blur();
   }
   function commit(){
@@ -791,13 +821,19 @@ function createCombo(opts){
     toast(opts.noun+' нужно выбрать из справочника — начните вводить и кликните вариант','warn');
   }
   function bind(inp,row,tr){
-    inp.addEventListener('focus',()=>{ C.input=inp; C.row=row; C.tr=tr; inp.select(); });
+    inp.addEventListener('focus',()=>{
+      C.input=inp; C.row=row; C.tr=tr;
+      enterCellEdit();
+      alignCellToTop(inp);
+      inp.select();
+      if(C.open) position();
+    });
     inp.addEventListener('input',()=>{ C.input=inp; C.row=row; C.tr=tr; open(); });
     inp.addEventListener('keydown',e=>{
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault();
         if(!C.open){ open(); return; }
-        const n=Math.min(C.items.length,60); if(!n) return;
+        const n=Math.min(C.items.length,80); if(!n) return;
         C.active=(C.active+(e.key==='ArrowDown'?1:-1)+n)%n;
         drop.querySelectorAll('.cd-opt').forEach((x,j)=>x.classList.toggle('active',j===C.active));
         const act=drop.querySelector('.cd-opt.active'); act&&act.scrollIntoView({block:'nearest'});
@@ -805,18 +841,21 @@ function createCombo(opts){
         e.preventDefault();
         if(C.open&&C.active>=0) pick(C.items[C.active]); else commit();
       } else if(e.key==='Escape'){
-        close(); inp.value=display(row[opts.field]); inp.blur();
+        close(); inp.value=display(row[opts.field]); leaveCellEdit(); inp.blur();
       } else if(e.key==='Tab'){ commit(); }
     });
     inp.addEventListener('blur',()=>{ setTimeout(()=>{
       if(C.input!==inp) return;
-      if(C.open){ commit(); return; }
-      const raw=inp.value.trim();
-      const ex=items().find(v=>norm(v)===norm(raw)||norm(display(v))===norm(raw));
-      if(ex){
-        if(row[opts.field]!==ex){ row[opts.field]=ex; opts.apply(row,tr,inp); }
-        inp.value=display(ex);
-      } else if(raw!==display(row[opts.field])){ commit(); }
+      if(C.open){ commit(); }
+      else {
+        const raw=inp.value.trim();
+        const ex=items().find(v=>norm(v)===norm(raw)||norm(display(v))===norm(raw));
+        if(ex){
+          if(row[opts.field]!==ex){ row[opts.field]=ex; opts.apply(row,tr,inp); }
+          inp.value=display(ex);
+        } else if(raw!==display(row[opts.field])){ commit(); }
+      }
+      leaveCellEdit();
     },140); });
   }
   return {
@@ -848,8 +887,8 @@ document.addEventListener('pointerdown',e=>{
 });
 window.addEventListener('scroll',()=>combos.forEach(c=>c.reposition()),true);
 window.addEventListener('resize',()=>combos.forEach(c=>c.reposition()));
+if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>combos.forEach(c=>c.reposition()));
 
-/* ═══ Рендер таблицы / карточек ═══ */
 function syncRowDerived(tr,r){
   const leave=isLeave(r.type);
   const dIn=tr.querySelector('.in-disc'), rIn=tr.querySelector('.in-res'), cIn=tr.querySelector('.city-in');
@@ -933,7 +972,6 @@ function renderTable(){
   sc.scrollTop=st; sc.scrollLeft=sl;
 }
 
-/* ═══ Превью ═══ */
 function renderPreview(){
   const v=validate();
   const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
@@ -1001,7 +1039,6 @@ function renderPreview(){
   if(v.gapZones.length){ const el=document.createElement('span'); el.className='lg lg-gap'; el.innerHTML='<i></i>пробел'; legend.appendChild(el); }
 }
 
-/* ═══ Статистика ═══ */
 function renderStats(){
   const v=validate();
   let days=0, starts=0, camp=0, vac=0;
@@ -1020,7 +1057,6 @@ function renderStats(){
     <span class="stat s-gold"><b>${vac}</b> дн. отпуска</span>`;
 }
 
-/* ═══ Операции со строками ═══ */
 function defaultCity(){ return CITIES.find(c=>c!=='-')||'-'; }
 function pickDefaultEvent(){
   const last=state.rows[state.rows.length-1];
@@ -1037,7 +1073,7 @@ function addRow(){
   const r={id:uid(), start:iso(start), end:iso(addD(start,6)), location:defaultCity(), type:pickDefaultEvent(), discipline:'', result:''};
   state.rows.push(r); renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${r.id}"]`);
-  if(tr){ tr.scrollIntoView({block:'center',behavior:'smooth'}); flashRow(tr); const f=tr.querySelector('input[type=date]'); f&&f.focus(); }
+  if(tr){ flashRow(tr); const f=tr.querySelector('.city-in'); f&&f.focus(); }
 }
 function delRow(id){
   const i=state.rows.findIndex(r=>r.id===id); if(i<0) return;
@@ -1053,7 +1089,7 @@ function dupRow(id){
   const start=a? addD(a,1):pISO(src.start);
   const copy={...src, id:uid(), start:start?iso(start):'', end:start?iso(addD(start,d-1)):''};
   state.rows.splice(i+1,0,copy); renderAll(); save();
-  const tr=document.querySelector(`#tbody tr[data-id="${copy.id}"]`); tr&&flashRow(tr);
+  const tr=document.querySelector(`#tbody tr[data-id="${copy.id}"]`); if(tr){ tr.scrollIntoView({block:'center',behavior:'smooth'}); flashRow(tr); }
   toast('Период продублирован — измените мероприятие или даты, чтобы убрать красный дубль','warn');
 }
 function alignRows(){
@@ -1087,7 +1123,6 @@ function loadDemo(){
   state.year=2027; syncHeaderInputs(); renderAll(); save(); toast('Пример загружен — год закрыт полностью','ok','Отменить',undo);
 }
 
-/* ═══ Экспорт / импорт ═══ */
 function safeName(s){ return (s||'Спортсмен').replace(/[\\/:*?"<>|]/g,'').trim().replace(/\s+/g,' ')||'Спортсмен'; }
 function exportXlsx(){
   if(typeof XLSX==='undefined'){ toast('Библиотека XLSX не загрузилась — нужен интернет','err'); return; }
@@ -1179,7 +1214,6 @@ function importXlsx(file){
   rd.readAsArrayBuffer(file);
 }
 
-/* ═══ Шапка / год ═══ */
 function syncHeaderInputs(){
   $('fAthlete').value=state.athlete; $('fSport').value=state.sport;
   const ys=$('fYear');
@@ -1200,7 +1234,6 @@ function changeYear(ny){
   toast('Год плана: '+ny+' — даты перенесены','ok','Отменить',undo);
 }
 
-/* ═══ Общий рендер ═══ */
 function renderAll(){
   const y=window.scrollY;
   sortRows();
@@ -1208,11 +1241,10 @@ function renderAll(){
   window.scrollTo(0,y);
 }
 
-/* ═══ Инициализация ═══ */
 function init(){
   load();
   const ys=$('fYear'); const nowY=new Date().getFullYear();
-  for(let y=nowY-3;y<=nowY+3;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; ys.appendChild(o); }
+  for(let y=nowY-3;y<=nowY+4;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; ys.appendChild(o); }
   SPORTS.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlSports').appendChild(o); });
   DISCIPLINES.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlDisciplines').appendChild(o); });
   RESULTS.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlResults').appendChild(o); });
