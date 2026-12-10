@@ -12,7 +12,7 @@
 :root{
   --ink:#0d1b2e; --navy:#12315e; --navy2:#1b4a8f; --blue:#2f6bff; --blue-soft:#e6eeff;
   --red:#e0263c; --red2:#b31226; --red-soft:#fdecee; --red-line:#f3c2c9;
-  --gold:#f2b300; --green:#189a52;
+  --gold:#f2b300; --green:#189a52; --home:#bef3ff;
   --paper:#ffffff; --ice:#eef2f9; --ice2:#e3e9f4; --line:#d4dcea; --mut:#5b6b84;
   --shadow:0 10px 30px rgba(18,49,94,.10), 0 2px 6px rgba(18,49,94,.06);
   --r:14px; --topbar:64px;
@@ -32,7 +32,7 @@ body::before{content:''; position:fixed; inset:0; z-index:-1; pointer-events:non
   background:
     radial-gradient(700px 420px at 8% -5%, rgba(47,107,255,.14), transparent 60%),
     radial-gradient(640px 420px at 100% 12%, rgba(224,38,60,.10), transparent 60%),
-    radial-gradient(520px 380px at 55% 110%, rgba(242,179,0,.10), transparent 60%);
+    radial-gradient(520px 380px at 55% 110%, rgba(127,212,234,.16), transparent 60%);
 }
 body::after{content:''; position:fixed; inset:0; z-index:999; pointer-events:none; opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
@@ -107,6 +107,7 @@ input,select{font-family:inherit; font-size:14px; color:var(--ink)}
 .field label{display:block; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin-bottom:6px}
 .field input,.field select{width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:10px; background:var(--ice); font-weight:600; transition:border .15s, background .15s}
 .field input:focus,.field select:focus{border-color:var(--blue); background:#fff; outline:none; box-shadow:0 0 0 3px rgba(47,107,255,.15)}
+.field input::placeholder{color:#9aa8bf; font-weight:500}
 .stats{display:flex; gap:8px; flex-wrap:wrap; grid-column:1/-1; padding-top:4px}
 .stat{display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:99px; font-size:12.5px; font-weight:700; border:1.5px solid var(--line); background:var(--ice); color:var(--navy)}
 .stat b{font-size:14px}
@@ -114,6 +115,7 @@ input,select{font-family:inherit; font-size:14px; color:var(--ink)}
 .stat.s-red{background:var(--red-soft); border-color:var(--red-line); color:var(--red2)}
 .stat.s-gold{background:#fdf3d7; border-color:#f0d896; color:#8a6400}
 .stat.s-green{background:#e4f6ec; border-color:#bfe6cf; color:#0e6e3a}
+.stat.s-home{background:#e4f8fd; border-color:#b9e8f5; color:#0b5d73}
 
 /* ── Превью ── */
 .preview-card{position:static}
@@ -126,10 +128,6 @@ input,select{font-family:inherit; font-size:14px; color:var(--ink)}
 .track .mline{position:absolute; top:0; bottom:0; width:1px; background:var(--line)}
 .track .today{position:absolute; top:0; bottom:0; width:2px; background:var(--red); z-index:6}
 .track .today::after{content:'сегодня'; position:absolute; top:1px; left:4px; font-size:9px; font-weight:800; letter-spacing:.06em; color:var(--red); text-transform:uppercase}
-.gapzone{position:absolute; top:0; bottom:0; z-index:2; display:flex; align-items:flex-end; justify-content:center; padding-bottom:2px;
-  background:repeating-linear-gradient(-45deg, rgba(224,38,60,.16) 0 6px, rgba(224,38,60,.05) 6px 12px);
-  border-left:1.5px dashed var(--red); border-right:1.5px dashed var(--red);
-  font-size:9.5px; font-weight:800; color:var(--red2); overflow:hidden; white-space:nowrap}
 .seg{position:absolute; height:18px; border-radius:5px; border:1px solid rgba(13,27,46,.25); cursor:pointer; z-index:4;
   display:flex; align-items:center; padding:0 6px; font-size:10px; font-weight:800; color:var(--ink);
   overflow:hidden; white-space:nowrap; box-shadow:0 1px 3px rgba(13,27,46,.18);
@@ -138,18 +136,29 @@ input,select{font-family:inherit; font-size:14px; color:var(--ink)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .seg:hover,.seg.hl{transform:scaleY(1.25); box-shadow:0 4px 10px rgba(13,27,46,.3); filter:saturate(1.2); z-index:7}
 .seg.seg-bad{border:2px solid var(--red); box-shadow:0 0 0 2px rgba(224,38,60,.25)}
-.track-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:12.5px; font-weight:600; border:1.5px dashed var(--line); border-radius:9px}
+.seg.home{background:var(--home); border:1px dashed rgba(11,93,115,.45); cursor:default; box-shadow:none; color:#0b5d73}
+.seg.home:hover{transform:none; filter:none; box-shadow:none}
 .legend{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
 .lg{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--mut)}
 .lg i{width:12px; height:12px; border-radius:4px; border:1px solid rgba(13,27,46,.25)}
-.lg.lg-gap i{background:repeating-linear-gradient(-45deg, rgba(224,38,60,.35) 0 3px, rgba(224,38,60,.1) 3px 6px); border-color:var(--red)}
+.lg.lg-home i{background:var(--home); border:1px dashed rgba(11,93,115,.55)}
 
 /* ── Тулбар / статус ── */
 .toolbar{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-left:auto}
 .status-chip{display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:99px; font-size:12px; font-weight:800; cursor:pointer; border:1.5px solid transparent; max-width:100%}
 .status-ok{background:#e4f6ec; color:#0e6e3a; border-color:#bfe6cf}
+.status-idle{background:var(--ice); color:var(--mut); border-color:var(--line)}
 .status-bad{background:var(--red-soft); color:var(--red2); border-color:var(--red-line); animation:badpulse 2s infinite}
 @keyframes badpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,38,60,.25)}50%{box-shadow:0 0 0 5px rgba(224,38,60,0)}}
+
+/* ── Пояснение режима ── */
+.mode-note{display:flex; align-items:flex-start; gap:10px; margin:0; padding:12px 20px;
+  background:linear-gradient(90deg,#e4f8fd,#eef4ff); border-bottom:1px solid #cfe9f3;
+  font-size:12.5px; font-weight:600; color:#0b5d73; line-height:1.5}
+.mode-note svg{flex:none; margin-top:1px}
+.mode-note b{color:var(--navy)}
+.mode-note .home-count{margin-left:auto; white-space:nowrap; background:#fff; border:1.5px solid #b9e8f5;
+  border-radius:99px; padding:3px 11px; font-weight:800; color:#0b5d73}
 
 /* ── Таблица (ПК) ── */
 .table-scroll{overflow:auto; max-height:min(84vh,1300px); border-top:1px solid var(--ice2)}
@@ -177,6 +186,7 @@ td input[type=date]{width:146px; padding:8px; border:1.5px solid transparent; bo
 td input[type=text]{width:100%; min-width:110px; padding:8px 9px; border:1.5px solid transparent; border-radius:8px; background:transparent; font-weight:600; font-size:13px}
 td input.city-in{min-width:190px}
 td input.event-in{min-width:250px}
+td input::placeholder{color:#a9b5c9; font-weight:500}
 td input:hover{border-color:var(--line); background:var(--ice)}
 td input:focus{border-color:var(--blue); background:#fff; outline:none; box-shadow:0 0 0 3px rgba(47,107,255,.14)}
 td input:disabled{color:#b6c0d2; background:repeating-linear-gradient(45deg,#f6f8fc 0 6px,#eef2f9 6px 12px)}
@@ -185,9 +195,11 @@ tr.bad input[type=date]{border-color:var(--red-line)}
 .table-foot{display:flex; align-items:center; gap:12px; padding:13px 20px; flex-wrap:wrap}
 .hint{font-size:12px; color:var(--mut); font-weight:600}
 kbd{background:var(--ice2); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-size:11px; font-weight:700}
-.empty{padding:46px 20px; text-align:center; color:var(--mut)}
+.empty{padding:52px 20px; text-align:center; color:var(--mut)}
+.empty-ico{width:64px; height:64px; margin:0 auto 16px; border-radius:18px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(140deg,#e4f8fd,#e6eeff); border:1.5px solid #cfe9f3}
 .empty h3{font-family:'Unbounded'; font-size:15px; color:var(--navy); margin-bottom:8px}
-.empty p{font-size:13.5px; margin-bottom:18px}
+.empty p{font-size:13.5px; margin-bottom:20px; max-width:540px; margin-left:auto; margin-right:auto; line-height:1.65}
 .empty .btn{margin:0 5px}
 
 /* ── Автокомплит: всегда вниз ── */
@@ -211,7 +223,7 @@ kbd{background:var(--ice2); border:1px solid var(--line); border-bottom-width:2p
 @keyframes tout{to{opacity:0; transform:translateY(12px)}}
 .scrim{position:fixed; inset:0; z-index:700; background:rgba(13,27,46,.55); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:20px; animation:fin .2s ease both}
 @keyframes fin{from{opacity:0}to{opacity:1}}
-.modal{background:#fff; border-radius:16px; border-top:5px solid var(--red); max-width:420px; width:100%; padding:26px; box-shadow:0 30px 70px rgba(13,27,46,.5); animation:min .28s cubic-bezier(.2,.7,.2,1) both}
+.modal{background:#fff; border-radius:16px; border-top:5px solid var(--red); max-width:430px; width:100%; padding:26px; box-shadow:0 30px 70px rgba(13,27,46,.5); animation:min .28s cubic-bezier(.2,.7,.2,1) both}
 @keyframes min{from{opacity:0; transform:scale(.92) translateY(12px)}to{opacity:1; transform:none}}
 .modal h3{font-family:'Unbounded'; font-size:15px; color:var(--navy); margin-bottom:10px}
 .modal p{font-size:13.5px; color:var(--mut); line-height:1.6; margin-bottom:20px}
@@ -233,6 +245,7 @@ footer .sep{color:var(--line)}
   .topbar{padding:10px 12px; gap:8px}
   .card-h{padding:13px 14px}
   .card-b{padding:14px}
+  .mode-note{padding:11px 14px}
 }
 
 /* ── ТЕЛЕФОН: карточки ── */
@@ -272,6 +285,8 @@ footer .sep{color:var(--line)}
   .table-foot .hint{display:none;}
   #btnAddBottom{width:100%; justify-content:center;}
   .cdrop{max-width:calc(100vw - 24px);}
+  .mode-note{flex-wrap:wrap;}
+  .mode-note .home-count{margin-left:0;}
 }
 @keyframes flashcard{0%,60%{background:#fdf3d7; border-color:var(--gold);}100%{background:var(--paper);}}
 
@@ -293,7 +308,7 @@ footer .sep{color:var(--line)}
     <div class="brand-t">План спортсмена<small>сезон · сборы · старты</small></div>
   </div>
   <div class="top-actions">
-    <div class="save-dot"><i></i><span id="saveText">Автосохранение</span></div>
+    <div class="save-dot"><i></i><span id="saveText">Пустой план</span></div>
     <button class="btn btn-glass btn-sm" id="btnImport" title="Загрузить существующий .xlsx для редактирования">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12L7 8m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span class="bt">Импорт XLSX</span>
@@ -309,14 +324,14 @@ footer .sep{color:var(--line)}
 
   <section class="card">
     <div class="athlete">
-      <div class="season"><small>Сезон</small><span id="seasonLabel">2027</span></div>
+      <div class="season"><small>Сезон</small><span id="seasonLabel"></span></div>
       <div class="field">
         <label for="fAthlete">Фамилия</label>
-        <input id="fAthlete" type="text" placeholder="Например: Трамп" autocomplete="off">
+        <input id="fAthlete" type="text" placeholder="Введите фамилию" autocomplete="off">
       </div>
       <div class="field">
         <label for="fSport">Вид спорта</label>
-        <input id="fSport" type="text" list="dlSports" placeholder="Например: Бокс" autocomplete="off">
+        <input id="fSport" type="text" list="dlSports" placeholder="Введите вид спорта" autocomplete="off">
       </div>
       <div class="field">
         <label for="fYear">Год плана</label>
@@ -329,7 +344,7 @@ footer .sep{color:var(--line)}
   <section class="card preview-card">
     <div class="card-h">
       <h2>Таймлайн сезона</h2>
-      <span class="hint">красная штриховка — незакрытые дни года · клик по полосе — переход к строке</span>
+      <span class="hint">«дома» достраивается автоматически · клик по полосе — переход к строке</span>
     </div>
     <div class="card-b">
       <div class="months" id="months"></div>
@@ -342,14 +357,10 @@ footer .sep{color:var(--line)}
     <div class="card-h">
       <h2>Календарный план</h2>
       <div class="toolbar">
-        <span class="status-chip status-ok" id="statusChip" title="Проверка плана">✓ Проверка</span>
+        <span class="status-chip status-idle" id="statusChip" title="Проверка плана">План пуст</span>
         <button class="btn btn-blue btn-sm" id="btnAdd">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Период
-        </button>
-        <button class="btn btn-ghost btn-sm" id="btnAlign" title="Каждый следующий период начинается на следующий день после предыдущего, длительность сохраняется">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M18 12v6m0 0-2.5-2.5M18 18l2.5-2.5"/></svg>
-          Выровнять подряд
         </button>
         <button class="btn btn-ghost btn-sm" id="btnMerge" title="Объединить соседние одинаковые мероприятия, идущие день в день">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8m-8 10h8M12 3v4m0 10v4"/><path d="M5 12h14"/></svg>
@@ -357,9 +368,14 @@ footer .sep{color:var(--line)}
         </button>
         <button class="btn btn-danger btn-sm" id="btnClear">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13h8l1-13"/></svg>
-          Очистить
+          Начать заново
         </button>
       </div>
+    </div>
+    <div class="mode-note">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0b5d73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+      <span><b>Дома</b> — всё свободное время года, оно достраивается само. Вносите только выезды, соревнования, отпуск и больничный: в таблицу и в выгрузку строки «дома» не попадают.</span>
+      <span class="home-count" id="homeCount">дома: —</span>
     </div>
     <div class="table-scroll" id="tableScroll">
       <table>
@@ -380,15 +396,19 @@ footer .sep{color:var(--line)}
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty" id="emptyState" style="display:none">
-        <h3>План пока пуст</h3>
-        <p>Добавьте первый период — сбор, соревнование или отпуск. Строки сами встанут по датам.</p>
-        <button class="btn btn-blue" id="btnEmptyAdd">＋ Добавить период</button>
-        <button class="btn btn-ghost" id="btnDemo">Загрузить пример</button>
+        <div class="empty-ico">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1b4a8f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 14v4M10 16h4"/>
+          </svg>
+        </div>
+        <h3>Чистый лист</h3>
+        <p>Заполните фамилию и вид спорта, затем добавьте первый период — выезд, старт, отпуск или больничный. Всё остальное время сезона автоматически считается домашней подготовкой.</p>
+        <button class="btn btn-blue" id="btnEmptyAdd">＋ Добавить первый период</button>
       </div>
     </div>
     <div class="table-foot">
       <button class="btn btn-ghost btn-sm" id="btnAddBottom">＋ Добавить период</button>
-      <span class="hint">Ячейка встаёт наверх при вводе · меню всегда вниз · город и мероприятие — поиск по буквам · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — период · <kbd>Ctrl</kbd>+<kbd>S</kbd> — экспорт · <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена</span>
+      <span class="hint">Новая строка создаётся пустой · строки сортируются по дате · город и мероприятие — поиск по буквам · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> — период · <kbd>Ctrl</kbd>+<kbd>S</kbd> — экспорт · <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена</span>
     </div>
   </section>
 
@@ -397,7 +417,7 @@ footer .sep{color:var(--line)}
 <footer>
   <span>Данные хранятся в вашем браузере</span><span class="sep">|</span>
   <span id="dictInfo"></span><span class="sep">|</span>
-  <span>Экспорт открывается только при сплошном плане без пересечений и дублей</span><span class="sep">|</span>
+  <span>Экспорт открывается только при корректном плане без пересечений и дублей</span><span class="sep">|</span>
   <span>Даты в таблице — ДД.ММ.ГГГГ · дата в имени файла — ГГГГ.ММ.ДД</span>
 </footer>
 
@@ -412,36 +432,20 @@ footer .sep{color:var(--line)}
 <script>
 (function(){
 'use strict';
-const DAY = 86400000, LS_KEY = 'sportplan.editor.v4';
+const DAY = 86400000, LS_KEY = 'sportplan.blank.v1';
+const HOME_TYPE = 'Спортивная подготовка (Сах)';
 const CITIES = Object.freeze(['-',
 'По назначению','Австралия, Голд-Кост','Австрия, Зальцбург','Азербайджан, Баку','Азербайджан, Габала','Албания, Дуррес','Албания, Тирана','Америка, Лос-Анджелес','Америка, Орландо','Армения, Ереван','Армения, Цахкадзор','Бахрейн, Манама','Беларусь, Брест','Беларусь, Минск','Беларусь, Могилёв','Беларусь, Солигорск','Бельгия, Вилрейк','Болгария, Варна','Болгария, София','Великобритания, Лондон','Великобритания, Манчестер','Венгрия, Будапешт','Германия, Берлин','Германия, Гамбург','Германия, Дюрен','Германия, Лейпциг','Германия, Мюнхен','Германия, Франкфурт','Греция, Афины','Греция, Крит','Греция, Олимпия','Грузия, Батуми','Грузия, Тбилиси','Грузия, Телави','Дания, Ольборг','Египет, Каир','Израиль, Эйлат','Индия, Гувахати','Индонезия, Джакарта','Ирландия, Дублин','Испания, Барселона','Испания, Гвадалахара','Испания, Ла-Корунья','Испания, Мадрид','Испания, Охен','Испания, Толедо','Италия, Бари','Италия, Больцано','Италия, Венеция','Италия, Езоло','Италия, Рим','Канада, Монреаль','Каракас, Венесуэла','Кипр, Ларнака','Кипр, Лимассол','Китай, Нанкин','Китай, Нингбо','Китай, Пекин','Китай, Санья','Китай, Тайюа́нь','Китай, Уси','Китай, Харбин','Китай, Шанхай','Колумбия, Кали','Корея, Муджу','Косово, Приштина','Кот-д’Ивуар, Абиджан','Кыргызстан, Бишкек','Кыргызстан, Иссык-Куль','Литва, Клайпеда','Мадрид, Испания','Малайзия, Куала-Лумпур','Марокко, Рабат','Мексика, Кинтана-Роо','Мексика, Пуэбла','Монголия, Улан-Батор','Норвегия, Фёрде','ОАЭ, Абу-Даби','ОАЭ, Дубай','ОАЭ, Фудже́йра','ОАЭ, Шарджа','Перу, Лима','Польша, Вроцлав','Польша, Замосць','Польша, Цеханув','Чехия, Прага','Россия, Абакан','Россия, Агафониха','Россия, Алексин','Россия, Алушта','Россия, Анапа','Россия, Анива','Россия, Артем','Россия, Архангельск','Россия, Архангельская','Россия, Барнаул','Россия, Белгород','Россия, Благовещенск','Россия, Большой Суходол','Россия, Бронницы','Россия, Брянск','Россия, Видное','Россия, Витязево','Россия, Владивосток','Россия, Владикавказ','Россия, Владимир','Россия, Волгоград','Россия, Волынщино','Россия, Воронеж','Россия, Глазов','Россия, Голиково ','Россия, Горнозаводск','Россия, Грозный','Россия, Гулькевич','Россия, Дмитров','Россия, Долинск','Россия, Екатеринбург','Россия, Елабуга','Россия, Елизово','Россия, Ессентуки','Россия, Жуковский','Россия, Зеленодольск','Россия, Игнатово','Россия, Ижевск','Россия, Иркутск','Россия, Казань','Россия, Калининград','Россия, Калуга','Россия, Каспийск','Россия, Кемерово','Россия, Киров','Россия, Кисловодск','Россия, Корсаков','Россия, Красногорск','Россия, Краснодар','Россия, Красноярск','Россия, Лабинск','Россия, Лобня','Россия, Люберцы','Россия, Майкоп','Россия, Малокурильское','Россия, Мамадыш','Россия, Матюшино','Россия, Мирный','Россия, Москва','Россия, Мытищи','Россия, Набережные Челны','Россия, Нальчик','Россия, Наро-Фоминск','Россия, Нижневартовск','Россия, Нижний Новгород','Россия, Новоивановское','Россия, Новосибирск','Россия, Новочебоксарск','Россия, Новый Уренгой','Россия, Ноябрьск','Россия, Одинцово','Россия, Омск','Россия, Орёл','Россия, Оренбург','Россия, Орехово-Зуево','Россия, Парамоново','Россия, Пенза','Россия, Петровское','Россия, Петрозаводск','Россия, Покровское','Россия, Поронайск','Россия, Ростов-на-Дону','Россия, Руза','Россия, Рязань','Россия, Салават','Россия, Самара','Россия, Санкт-Петербург','Россия, Саранск','Россия, Саратов','Россия, Светлогорск','Россия, Сириус','Россия, Славянск-на-Кубани','Россия, Смоленск','Россия, Солнечный','Россия, Сочи','Россия, Старый Оскол','Россия, Суздаль','Россия, Сукко','Россия, Сыктывкар','Россия, Таганрог','Россия, Тамбов','Россия, Тверь','Россия, Терскол','Россия, Тольятти','Россия, Томари','Россия, Тула','Россия, Тырныауз','Россия, Тюмень','Россия, Улан-Удэ','Россия, Ульяновск','Россия, Уссурийск','Россия, Уфа','Россия, Хабаровск','Россия, Ханты-Мансийск','Россия, Химки','Россия, Холмск','Россия, Чебоксары','Россия, Челябинск','Россия, Череповец','Россия, Черкесск','Россия, Чехов','Россия, Чита','Россия, Шахты','Россия, Эльбрус','Россия, Южно-Курильск','Россия, Южно-Сахалинск','Россия, Якутск','Румыния, Бухарест','Сербия, Белград','Сербия, Чачак','Тайвань, Таоюань','Тайланд, Чанг Май','Туркмения, Ашхабад','Турция, Анталья','Турция, Бурса','Турция, Мерсин','Турция, Стамбул','Узбекистан, Ташкент','Финляндия, Тампере','Франция, Лион','Франция, Париж','Франция, Шатору','Хорватия, Умаг','Чили, Сантьяго','Швейцария, Зурза','Швейцария, Монтрё','Швейцария, Цюрих','Швеция, Стокгольм','Эстония, Таллин','Япония, Окинава','Япония, Токио','Япония, Чиба']);
-const EVENTS = Object.freeze(['Спортивная подготовка (Сах)','Спортивная подготовка','Тренировочное мероприятие','Чемпионат ДФО (МР)','Первенство ДФО (МР)','Кубок ДФО (МР)','Межрегиональные соревнования (МР)','Чемпионат России (ВС)','Первенство России (ВС)','Кубок России (ВС)','Всероссийские соревнования (ВС)','УМО','отпуск','больничный','Международные соревнования (МС)','Чемпионат Европы (МС)','Первенство Европы (МС)','Кубок Европы (МС)','Чемпионат мира (МС)','Первенство мира (МС)','Кубок мира (МС)','Спартакиада учащихся (МР)','Спартакиада учащихся (ВС)','Спартакиада молодежи (МР)','Спартакиада молодежи (ВС)','Спартакиада сильнейших (ВС)']);
+const EVENTS = Object.freeze(['УТМ','УТМ РФ','Чемпионат ДФО (МР)','Первенство ДФО (МР)','Кубок ДФО (МР)','Межрегиональные соревнования (МР)','Чемпионат России (ВС)','Первенство России (ВС)','Кубок России (ВС)','Всероссийские соревнования (ВС)','УМО','отпуск','больничный','Международные соревнования (МС)','Чемпионат Европы (МС)','Первенство Европы (МС)','Кубок Европы (МС)','Чемпионат мира (МС)','Первенство мира (МС)','Кубок мира (МС)','Спартакиада учащихся (МР)','Спартакиада учащихся (ВС)','Спартакиада молодежи (МР)','Спартакиада молодежи (ВС)','Спартакиада сильнейших (ВС)']);
 const SPORTS = ['Бокс','Спортивная борьба','Прыжки в воду','Каратэ','Теннис','Художественная гимнастика','Чир спорт','Лёгкая атлетика','Пулевая стрельба','Тяжёлая атлетика','Тхэквондо'];
 const DISCIPLINES = ['ВК 54','ВП 60','Бег 100 м.'];
 const RESULTS = ['1-3 м.','2-4 м.','3-5 м.','4-6 м.','5-7 м.','6-8 м.','7-9 м.','8-10 м.'];
-const COLOR_KEYS = [['ВС','#ff847f'],['МС','#8a8f98'],['тпуск','#c9f2cf'],['больнич','#f5a3a3'],['Сах','#bef3ff'],['подготовка','#7fc8ff'],['Трениро','#33a7ff'],['УМО','#b06be0'],['МР','#ffa500']];
+const COLOR_KEYS = [['ВС','#ff847f'],['МС','#8a8f98'],['тпуск','#c9f2cf'],['больнич','#f5a3a3'],['УТМ','#7fc8ff'],['РФ','#33a7ff'],['УМО','#b06be0'],['МР','#ffa500']];
 const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-/* Подписи ТОЛЬКО для таймлайна сезона: переопределения названий */
 const TIMELINE_LABELS = {
   'тренировочное мероприятие':'ТМ',
-  'спортивная подготовка (сах)':'дома',
   'спортивная подготовка':'выезд'
 };
-const DEMO = [
-  ['2027-01-01','2027-02-01','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-02-02','2027-02-07','Россия, Люберцы','Кубок России (ВС)','ВК 64','3-5 м.'],
-  ['2027-02-08','2027-04-19','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-04-20','2027-04-26','Россия, Благовещенск','Чемпионат ДФО (МР)','ВК 64','1-3 м.'],
-  ['2027-04-27','2027-05-31','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-06-01','2027-06-07','Россия, Ноябрьск','Первенство России (ВС)','ВК 64','1-3 м.'],
-  ['2027-06-08','2027-09-08','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-09-09','2027-09-11','Россия, Москва','Чемпионат России (ВС)','ВК 61','3-5 м.'],
-  ['2027-09-12','2027-09-13','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-09-14','2027-10-31','-','отпуск','',''],
-  ['2027-11-01','2027-12-02','Россия, Холмск','Спортивная подготовка (Сах)','',''],
-  ['2027-12-03','2027-12-07','Россия, Южно-Сахалинск','Международные соревнования (МС)','ВК 61','1-3 м.'],
-  ['2027-12-08','2027-12-31','Россия, Холмск','Спортивная подготовка (Сах)','','']
-];
 
 const $ = id => document.getElementById(id);
 const uid = () => 'r' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
@@ -451,13 +455,15 @@ const iso = d => d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate(
 const dmy = d => d ? `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}` : '';
 const ymdDot = d => d ? `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}` : '';
 const addD = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const spanDays = (a,b) => Math.round((b-a)/DAY)+1;
 const esc = s => { const x=document.createElement('div'); x.textContent = s==null?'':String(s); return x.innerHTML; };
-const dur = r => { const a=pISO(r.start), b=pISO(r.end); return (a&&b&&b>=a) ? Math.round((b-a)/DAY)+1 : null; };
+const dur = r => { const a=pISO(r.start), b=pISO(r.end); return (a&&b&&b>=a) ? spanDays(a,b) : null; };
 const isLeave = t => /^(отпуск|больничный)/i.test(t||'');
+const isHome = t => norm(t)===norm(HOME_TYPE);
 const isStart = t => /\((ВС|МС|МР)\)/.test(t||'') || /соревнован|кубок|чемпионат|первенство/i.test(t||'');
 const norm = s => String(s||'').trim().toLowerCase();
 const rowKey = r => [r.type,r.location,r.discipline,r.result].map(norm).join('|');
-const cityLabel = v => v==='-' ? '—' : v;
+const cityLabel = v => v==='-' ? '—' : (v||'');
 function typeColor(t){ t=t||''; for(const [k,c] of COLOR_KEYS) if(t.includes(k)) return c; return '#3498db'; }
 function shortType(t){
   const s=String(t||'').trim();
@@ -477,8 +483,9 @@ function flexDate(v){
   return null;
 }
 
-let state = { athlete:'Трамп', sport:'Вид спорта', year:2027,
-  rows: DEMO.map(r=>({id:uid(), start:r[0], end:r[1], location:r[2], type:r[3], discipline:r[4], result:r[5]})) };
+/* Никаких заготовок: пустой план */
+const blankState = () => ({ athlete:'', sport:'', year:new Date().getFullYear(), rows:[] });
+let state = blankState();
 const undoStack = [];
 let saveTimer = null;
 let lastIssues = [], issueCursor = 0;
@@ -497,6 +504,8 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(()=>{
     try{
+      const empty = !state.rows.length && !state.athlete && !state.sport;
+      if(empty){ localStorage.removeItem(LS_KEY); $('saveText').textContent='Пустой план'; return; }
       localStorage.setItem(LS_KEY, JSON.stringify(state));
       const t=new Date(); $('saveText').textContent = 'Сохранено · '+pad(t.getHours())+':'+pad(t.getMinutes());
     }catch(e){ $('saveText').textContent = 'Не удалось сохранить'; }
@@ -504,22 +513,14 @@ function save(){
 }
 function load(){
   try{
-    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem('sportplan.editor.v3') || localStorage.getItem('sportplan.editor.v2') || localStorage.getItem('sportplan.editor.v1');
+    const raw = localStorage.getItem(LS_KEY);
     if(!raw) return;
     const s = JSON.parse(raw);
     if(s && Array.isArray(s.rows)){
-      state.athlete = s.athlete ?? state.athlete; state.sport = s.sport ?? state.sport;
-      state.year = s.year ?? state.year;
-      state.rows = s.rows.filter(r=>r&&r.id);
-      if(['Пальшин','Фамилия',''].includes(state.athlete)) state.athlete='Трамп';
-      if(state.year===2026){
-        state.year=2027;
-        state.rows.forEach(r=>{
-          const a=pISO(r.start), b=pISO(r.end);
-          if(a){ a.setFullYear(2027); r.start=iso(a); }
-          if(b){ b.setFullYear(2027); r.end=iso(b); }
-        });
-      }
+      state.athlete = typeof s.athlete==='string' ? s.athlete : '';
+      state.sport = typeof s.sport==='string' ? s.sport : '';
+      state.year = Number.isFinite(s.year) ? s.year : state.year;
+      state.rows = s.rows.filter(r=>r&&r.id&&!isHome(r.type));
     }
   }catch(e){}
 }
@@ -563,6 +564,24 @@ function sortRows(){
   });
 }
 
+function seasonSegments(){
+  const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
+  const items=state.rows.map(r=>({r, a:pISO(r.start), b:pISO(r.end)}))
+    .filter(x=>x.a&&x.b&&x.b>=x.a&&x.a<=dec&&x.b>=jan)
+    .map(x=>({...x, a:x.a<jan?jan:x.a, b:x.b>dec?dec:x.b}))
+    .sort((x,z)=>x.a-z.a||x.b-z.b);
+  const home=[];
+  let cur=jan;
+  items.forEach(it=>{
+    if(it.a>cur) home.push({a:cur, b:addD(it.a,-1)});
+    if(it.b>=cur) cur=addD(it.b,1);
+  });
+  if(cur<=dec) home.push({a:cur, b:dec});
+  const homeDays=home.reduce((s,h)=>s+spanDays(h.a,h.b),0);
+  const totalDays=spanDays(jan,dec);
+  return {items, home, jan, dec, totalDays, homeDays, awayDays:totalDays-homeDays};
+}
+
 function mergeAdjacent(withUndo){
   sortRows();
   let count=0, survivor=null, mergedName='';
@@ -589,85 +608,52 @@ function mergeAdjacent(withUndo){
 
 function validate(){
   const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
-  const flags=new Map(); const issues=[]; const gapZones=[];
+  const flags=new Map(); const issues=[];
   const F=id=>{ if(!flags.has(id)) flags.set(id,{tags:[],titles:[]}); return flags.get(id); };
   const add=(id,tag,title)=>{ const f=F(id); if(!f.tags.includes(tag)) f.tags.push(tag); f.titles.push(title); };
   const valid=[]; let offCount=0;
   state.rows.forEach((r,i)=>{
     if(!r.type || !EVENTS.includes(r.type)){
       offCount++;
-      add(r.id,'меропр.✕',`Строка ${i+1}: мероприятие «${r.type||'—'}» отсутствует в справочнике`);
-      issues.push({id:r.id,msg:`Строка ${i+1}: мероприятие вне справочника`});
+      add(r.id,'меропр.✕',`Строка ${i+1}: мероприятие не выбрано из справочника`);
+      issues.push({id:r.id,msg:`Строка ${i+1}: выберите мероприятие`});
     }
-    if(!CITIES.includes(r.location)){
+    if(!r.location || !CITIES.includes(r.location)){
       offCount++;
-      add(r.id,'город✕',`Строка ${i+1}: город «${r.location}» отсутствует в справочнике`);
-      issues.push({id:r.id,msg:`Строка ${i+1}: город вне справочника`});
+      add(r.id,'город✕',`Строка ${i+1}: место проведения не выбрано из справочника`);
+      issues.push({id:r.id,msg:`Строка ${i+1}: выберите место проведения`});
     }
     const a=pISO(r.start), b=pISO(r.end);
-    if(!a||!b){ add(r.id,'даты',`Строка ${i+1}: не заполнены даты`); issues.push({id:r.id,msg:'Не заполнены даты'}); return; }
-    if(b<a){ add(r.id,'даты',`Строка ${i+1}: завершение раньше начала`); issues.push({id:r.id,msg:'Завершение раньше начала'}); return; }
-    if(a<jan||b>dec){ add(r.id,'вне года',`Строка ${i+1}: период вне ${y} года`); issues.push({id:r.id,msg:'Период вне года плана'}); return; }
+    if(!a||!b){ add(r.id,'даты',`Строка ${i+1}: не заполнены даты`); issues.push({id:r.id,msg:`Строка ${i+1}: не заполнены даты`}); return; }
+    if(b<a){ add(r.id,'даты',`Строка ${i+1}: завершение раньше начала`); issues.push({id:r.id,msg:`Строка ${i+1}: завершение раньше начала`}); return; }
+    if(a<jan||b>dec){ add(r.id,'вне года',`Строка ${i+1}: период вне ${y} года`); issues.push({id:r.id,msg:`Строка ${i+1}: период вне года плана`}); return; }
     valid.push({id:r.id, a, b, r, n:i+1});
   });
   valid.sort((x,z)=>x.a-z.a||x.b-z.b);
-  let gapDays=0, pairs=0, dups=0;
-  if(valid.length){
-    const first=valid[0], last=valid[valid.length-1];
-    const head=Math.round((first.a-jan)/DAY);
-    if(head>0){
-      gapDays+=head;
-      add(first.id,`←${head}дн`,`Пробел ${head} дн: начало года (01.01–${dmy(addD(first.a,-1))}) не закрыт`);
-      issues.push({id:first.id,msg:`Не закрыто начало года: ${head} дн`});
-      gapZones.push({a:jan,b:addD(first.a,-1),days:head,label:'начало года'});
+  let pairs=0, dups=0;
+  for(let i=0;i<valid.length;i++){
+    const cur=valid[i];
+    for(let j=i+1;j<valid.length;j++){
+      const nx=valid[j];
+      if(nx.a<=cur.b){
+        pairs++;
+        add(cur.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
+        add(nx.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
+        if(j===i+1) issues.push({id:nx.id,msg:`Пересечение строк ${cur.n} и ${nx.n}`});
+      } else break;
     }
-    const tail=Math.round((dec-last.b)/DAY);
-    if(tail>0){
-      gapDays+=tail;
-      add(last.id,`${tail}дн→`,`Пробел ${tail} дн: конец года (${dmy(addD(last.b,1))}–31.12) не закрыт`);
-      issues.push({id:last.id,msg:`Не закрыт конец года: ${tail} дн`});
-      gapZones.push({a:addD(last.b,1),b:dec,days:tail,label:'конец года'});
-    }
-    for(let i=0;i<valid.length;i++){
-      const cur=valid[i];
-      for(let j=i+1;j<valid.length;j++){
-        const nx=valid[j];
-        if(nx.a<=cur.b){
-          pairs++;
-          add(cur.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
-          add(nx.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
-          if(j===i+1) issues.push({id:nx.id,msg:`Пересечение строк ${cur.n} и ${nx.n}`});
-        } else break;
-      }
-      if(i<valid.length-1){
-        const nx=valid[i+1];
-        const g=Math.round((nx.a-cur.b)/DAY)-1;
-        if(g>0){
-          gapDays+=g;
-          add(cur.id,`${g}дн→`,`Пробел ${g} дн между строками ${cur.n} и ${nx.n} (${dmy(addD(cur.b,1))}–${dmy(addD(nx.a,-1))})`);
-          add(nx.id,`←${g}дн`,`Пробел ${g} дн между строками ${cur.n} и ${nx.n}`);
-          issues.push({id:nx.id,msg:`Пробел ${g} дн между строками ${cur.n} и ${nx.n}`});
-          gapZones.push({a:addD(cur.b,1),b:addD(nx.a,-1),days:g,label:`строки ${cur.n}–${nx.n}`});
-        }
-        if(rowKey(cur.r)===rowKey(nx.r)){
-          dups++;
-          add(cur.id,'дубль',`Строки ${cur.n} и ${nx.n}: одинаковые мероприятия подряд — объедините или измените одно`);
-          add(nx.id,'дубль',`Строки ${cur.n} и ${nx.n}: одинаковые мероприятия подряд`);
-          issues.push({id:nx.id,msg:`Дубль подряд: строки ${cur.n} и ${nx.n}`});
-        }
+    if(i<valid.length-1){
+      const nx=valid[i+1];
+      const contiguous=Math.round((nx.a-cur.b)/DAY)===1;
+      if(contiguous && rowKey(cur.r)===rowKey(nx.r)){
+        dups++;
+        add(cur.id,'дубль',`Строки ${cur.n} и ${nx.n}: одинаковые мероприятия день в день — объедините`);
+        add(nx.id,'дубль',`Строки ${cur.n} и ${nx.n}: одинаковые мероприятия день в день`);
+        issues.push({id:nx.id,msg:`Дубль подряд: строки ${cur.n} и ${nx.n}`});
       }
     }
   }
-  let covered=0, curS=null, curE=null;
-  valid.forEach(v=>{
-    if(curS===null){ curS=v.a; curE=v.b; }
-    else if(v.a<=addD(curE,1)){ if(v.b>curE) curE=v.b; }
-    else { covered+=Math.round((curE-curS)/DAY)+1; curS=v.a; curE=v.b; }
-  });
-  if(curS!==null) covered+=Math.round((curE-curS)/DAY)+1;
-  const total=Math.round((dec-jan)/DAY)+1;
-  return {flags, issues, gapZones, gapDays, pairs, dups, offCount,
-    errCount:issues.length, covered, total, coverage:Math.min(100,Math.round(covered/total*100))};
+  return {flags, issues, pairs, dups, offCount, errCount:issues.length};
 }
 
 function refreshValidation(){
@@ -684,23 +670,27 @@ function refreshValidation(){
     }
   });
   const chip=$('statusChip');
-  if(v.errCount){
+  if(!state.rows.length){
+    chip.className='status-chip status-idle';
+    chip.textContent='План пуст';
+    chip.title='Добавьте первый период';
+  } else if(v.errCount){
     chip.className='status-chip status-bad';
     const parts=[];
     const dateErr=v.issues.filter(i=>/дат|раньше|вне года/i.test(i.msg)).length;
     if(dateErr) parts.push(dateErr+' дат');
-    if(v.offCount) parts.push(v.offCount+' вне справочника');
+    if(v.offCount) parts.push(v.offCount+' не из справочника');
     if(v.pairs) parts.push(v.pairs+' пересеч.');
-    if(v.gapDays) parts.push('пробелы '+v.gapDays+' дн');
     if(v.dups) parts.push(v.dups+' дублей');
     chip.textContent='✕ Экспорт закрыт · '+parts.join(' · ');
     chip.title='Клик — перейти к проблеме (по кругу):\n'+v.issues.map(i=>'• '+i.msg).join('\n');
   } else {
     chip.className='status-chip status-ok';
-    chip.textContent='✓ План сплошной · экспорт открыт';
-    chip.title='Год закрыт полностью, пересечений и дублей нет, все значения из справочников';
+    chip.textContent='✓ План корректен · экспорт открыт';
+    chip.title='Пересечений и дублей нет, свободное время года считается домашней подготовкой';
   }
   chip.onclick=()=>{
+    if(!state.rows.length){ addRow(); return; }
     if(!lastIssues.length){ toast('Все проверки пройдены','ok'); return; }
     const it=lastIssues[issueCursor % lastIssues.length]; issueCursor++;
     const tr=document.querySelector(`#tbody tr[data-id="${it.id}"]`);
@@ -710,7 +700,7 @@ function refreshValidation(){
   const btn=$('btnExport');
   const blocked = v.errCount>0 || !state.rows.length;
   btn.classList.toggle('blocked', blocked);
-  btn.title = blocked ? 'Экспорт заблокирован: устраните красные отметки' : 'Сохранить .xlsx (Ctrl+S)';
+  btn.title = blocked ? 'Экспорт недоступен: заполните план без красных отметок' : 'Сохранить .xlsx (Ctrl+S)';
   $('exportIcon').innerHTML = blocked
     ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
     : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 12 5-5m-5 5-5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
@@ -718,7 +708,6 @@ function refreshValidation(){
 }
 function flashRow(tr){ tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); }
 
-/* Выравнивание редактируемой ячейки под верх */
 function alignCellToTop(inp){
   if(!inp) return;
   const thead=document.querySelector('thead');
@@ -812,7 +801,8 @@ function createCombo(opts){
     const inp=C.input, row=C.row;
     const raw=inp.value.trim();
     close();
-    if(opts.field==='location' && (raw===''||raw==='—'||raw==='-')){ pick('-'); return; }
+    if(opts.field==='location' && (raw==='—'||raw==='-')){ pick('-'); return; }
+    if(raw===''){ inp.value=display(row[opts.field]); return; }
     const exact=items().find(v=>norm(v)===norm(raw)||norm(display(v))===norm(raw));
     if(exact){ pick(exact); return; }
     inp.value=display(row[opts.field]);
@@ -864,7 +854,7 @@ function createCombo(opts){
 }
 
 const cityCombo = createCombo({
-  drop: $('cityDrop'), items: CITIES, field:'location', noun:'Город',
+  drop: $('cityDrop'), items: CITIES, field:'location', noun:'Место проведения',
   display: cityLabel,
   optLabel: v => v==='-' ? '— (без места)' : v,
   apply: (row)=>{
@@ -896,8 +886,8 @@ function syncRowDerived(tr,r){
     if(r.discipline){ r.discipline=''; dIn.value=''; }
     if(r.result){ r.result=''; rIn.value=''; }
   } else if(r.location==='-'){
-    r.location = CITIES.find(c=>c!=='-') || '-';
-    cIn.value=cityLabel(r.location);
+    r.location='';
+    cIn.value='';
   }
 }
 function commitEdit(row, opts){
@@ -971,47 +961,43 @@ function renderTable(){
 
 function renderPreview(){
   const v=validate();
-  const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
-  const totalDays=Math.round((dec-jan)/DAY)+1;
-  const dim=MONTHS.map((_,m)=>new Date(y,m+1,0).getDate());
+  const S=seasonSegments();
+  const {jan, totalDays, items, home}=S;
+  const dim=MONTHS.map((_,m)=>new Date(state.year,m+1,0).getDate());
   const months=$('months'); months.innerHTML=''; months.style.gridTemplateColumns=dim.map(d=>d+'fr').join(' ');
   MONTHS.forEach(m=>{ const s=document.createElement('span'); s.textContent=m; months.appendChild(s); });
   const track=$('track'); track.innerHTML=''; track.classList.toggle('has-issues', v.errCount>0);
   let acc=0;
   for(let m=0;m<11;m++){ acc+=dim[m]; const l=document.createElement('div'); l.className='mline'; l.style.left=(acc/totalDays*100)+'%'; track.appendChild(l); }
-  v.gapZones.forEach(g=>{
-    const z=document.createElement('div'); z.className='gapzone';
-    const left=Math.round((g.a-jan)/DAY)/totalDays*100;
-    const w=(Math.round((g.b-g.a)/DAY)+1)/totalDays*100;
-    z.style.left=left+'%'; z.style.width=Math.max(w,.3)+'%';
-    z.title=`Пробел ${g.days} дн (${g.label}): ${dmy(g.a)} — ${dmy(g.b)}`;
-    if(w>4) z.textContent=g.days+' дн';
-    track.appendChild(z);
+
+  const all=[
+    ...home.map(h=>({home:true, a:h.a, b:h.b})),
+    ...items.map(it=>({home:false, a:it.a, b:it.b, r:it.r}))
+  ].sort((x,z)=>x.a-z.a||x.b-z.b);
+
+  const lanes=[];
+  all.forEach(it=>{
+    let li=lanes.findIndex(end=>end<it.a);
+    if(li<0){ li=lanes.length; lanes.push(it.b); } else lanes[li]=it.b;
+    it.lane=li;
   });
-  const items=state.rows.map(r=>({r, a:pISO(r.start), b:pISO(r.end)}))
-    .filter(x=>x.a&&x.b&&x.b>=x.a&&x.a<=dec&&x.b>=jan)
-    .map(x=>({...x, a:x.a<jan?jan:x.a, b:x.b>dec?dec:x.b}))
-    .sort((x,z)=>x.a-z.a||x.b-z.b);
-  if(!items.length && !v.gapZones.length){
-    track.style.height='44px';
-    track.innerHTML+='<div class="track-empty">Добавьте периоды — план сезона появится здесь</div>';
-  } else {
-    const lanes=[];
-    items.forEach(it=>{
-      let li=lanes.findIndex(end=>end<it.a);
-      if(li<0){ li=lanes.length; lanes.push(it.b); } else lanes[li]=it.b;
-      it.lane=li;
-    });
-    track.style.height=Math.max(44, lanes.length*24+14)+'px';
-    items.forEach((it,idx)=>{
-      const left=Math.round((it.a-jan)/DAY)/totalDays*100;
-      const width=(Math.round((it.b-it.a)/DAY)+1)/totalDays*100;
-      const seg=document.createElement('div'); seg.className='seg'; seg.dataset.id=it.r.id;
+  track.style.height=Math.max(44, lanes.length*24+14)+'px';
+  all.forEach((it,idx)=>{
+    const left=Math.round((it.a-jan)/DAY)/totalDays*100;
+    const width=spanDays(it.a,it.b)/totalDays*100;
+    const seg=document.createElement('div');
+    seg.className='seg'+(it.home?' home':'');
+    seg.style.left=left+'%'; seg.style.width=Math.max(width,.4)+'%';
+    seg.style.top=(8+it.lane*24)+'px';
+    seg.style.animationDelay=(idx*24)+'ms';
+    if(it.home){
+      seg.style.background='var(--home)';
+      seg.title=`Дома (автоматически) · ${dmy(it.a)} — ${dmy(it.b)} · ${spanDays(it.a,it.b)} дн`;
+      if(width>4.5) seg.textContent='дома';
+    } else {
+      seg.dataset.id=it.r.id;
       if(v.flags.has(it.r.id)) seg.classList.add('seg-bad');
-      seg.style.left=left+'%'; seg.style.width=Math.max(width,.4)+'%';
-      seg.style.top=(8+it.lane*24)+'px';
       seg.style.background=typeColor(it.r.type);
-      seg.style.animationDelay=(idx*30)+'ms';
       seg.title=`${dmy(pISO(it.r.start))} — ${dmy(pISO(it.r.end))} · ${it.r.type}${it.r.location&&it.r.location!=='-'?' · '+it.r.location:''}`;
       if(width>5.5) seg.textContent=shortType(it.r.type);
       seg.addEventListener('click',()=>{
@@ -1020,87 +1006,68 @@ function renderPreview(){
       });
       seg.addEventListener('mouseenter',()=>{ const tr=document.querySelector(`#tbody tr[data-id="${it.r.id}"]`); tr&&tr.classList.add('hl-row'); });
       seg.addEventListener('mouseleave',()=>{ const tr=document.querySelector(`#tbody tr[data-id="${it.r.id}"]`); tr&&tr.classList.remove('hl-row'); });
-      track.appendChild(seg);
-    });
-  }
+    }
+    track.appendChild(seg);
+  });
   const now=new Date();
-  if(now.getFullYear()===y){
+  if(now.getFullYear()===state.year){
     const t=document.createElement('div'); t.className='today';
     t.style.left=Math.min(99.8, Math.max(0,(now-jan)/(totalDays*DAY)*100))+'%';
     track.appendChild(t);
   }
   const legend=$('legend'); legend.innerHTML='';
+  const homeLg=document.createElement('span'); homeLg.className='lg lg-home';
+  homeLg.innerHTML='<i></i>дома (авто)'; legend.appendChild(homeLg);
   const seen=new Map();
   state.rows.forEach(r=>{ const c=typeColor(r.type), s=shortType(r.type); if(r.type&&!seen.has(s)) seen.set(s,c); });
   seen.forEach((c,s)=>{ const el=document.createElement('span'); el.className='lg'; el.innerHTML=`<i style="background:${c}"></i>${esc(s)}`; legend.appendChild(el); });
-  if(v.gapZones.length){ const el=document.createElement('span'); el.className='lg lg-gap'; el.innerHTML='<i></i>пробел'; legend.appendChild(el); }
 }
 
 function renderStats(){
-  const v=validate();
-  let days=0, starts=0, camp=0, vac=0;
+  const S=seasonSegments();
+  let starts=0, vac=0, sick=0;
   state.rows.forEach(r=>{
-    const d=dur(r); if(!d) return; days+=d;
+    const d=dur(r); if(!d) return;
     if(isStart(r.type)) starts++;
-    if(/подготовка|сбор|УМО|Трениро|мероприятие/i.test(r.type||'')) camp+=d;
     if(/^отпуск/i.test(r.type||'')) vac+=d;
+    if(/^больничный/i.test(r.type||'')) sick+=d;
   });
-  const covCls = v.coverage>=100 ? 's-green' : 's-red';
+  const away=Math.max(0, S.awayDays-vac-sick);
   $('stats').innerHTML=`
-    <span class="stat s-blue"><b>${state.rows.length}</b> периодов</span>
-    <span class="stat ${covCls}"><b>${v.coverage}%</b> года закрыто</span>
+    <span class="stat s-blue"><b>${state.rows.length}</b> записей в плане</span>
     <span class="stat s-red"><b>${starts}</b> стартов</span>
-    <span class="stat s-green"><b>${camp}</b> дн. подготовки</span>
+    <span class="stat s-home"><b>${S.homeDays}</b> дн. дома</span>
+    <span class="stat s-green"><b>${away}</b> дн. выездов и сборов</span>
     <span class="stat s-gold"><b>${vac}</b> дн. отпуска</span>`;
+  $('homeCount').textContent = 'дома: '+S.homeDays+' дн из '+S.totalDays;
 }
 
-function defaultCity(){ return CITIES.find(c=>c!=='-')||'-'; }
-function pickDefaultEvent(){
-  const last=state.rows[state.rows.length-1];
-  const prep=EVENTS.find(e=>/подготовка/i.test(e));
-  if(last && prep && norm(last.type)===norm(prep)){
-    return EVENTS.find(e=>!isLeave(e)&&norm(e)!==norm(prep))||prep;
-  }
-  return prep||EVENTS.find(e=>!isLeave(e))||EVENTS[0]||'';
-}
 function addRow(){
   pushUndo('добавление периода');
-  const lasts=state.rows.map(r=>pISO(r.end)).filter(Boolean).sort((a,b)=>a-b);
-  const start=lasts.length? addD(lasts[lasts.length-1],1) : new Date(state.year,0,1);
-  const r={id:uid(), start:iso(start), end:iso(addD(start,6)), location:defaultCity(), type:pickDefaultEvent(), discipline:'', result:''};
+  const r={id:uid(), start:'', end:'', location:'', type:'', discipline:'', result:''};
   state.rows.push(r); renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${r.id}"]`);
-  if(tr){ flashRow(tr); const f=tr.querySelector('.city-in'); f&&f.focus(); }
+  if(tr){
+    tr.scrollIntoView({block:'center',behavior:'smooth'});
+    flashRow(tr);
+    const f=tr.querySelector('input[type=date]'); f&&f.focus();
+  }
 }
 function delRow(id){
   const i=state.rows.findIndex(r=>r.id===id); if(i<0) return;
   pushUndo('удаление периода');
-  const gone=state.rows.splice(i,1)[0];
+  state.rows.splice(i,1);
   renderAll(); save();
-  toast('Период №'+(i+1)+' удалён'+(gone.type?' · '+gone.type:''),'ok','Отменить',undo);
+  toast('Период №'+(i+1)+' удалён — это время снова дома','ok','Отменить',undo);
 }
 function dupRow(id){
   const i=state.rows.findIndex(r=>r.id===id); if(i<0) return;
   pushUndo('дублирование периода');
-  const src=state.rows[i], d=dur(src)||7, a=pISO(src.end);
-  const start=a? addD(a,1):pISO(src.start);
-  const copy={...src, id:uid(), start:start?iso(start):'', end:start?iso(addD(start,d-1)):''};
+  const src=state.rows[i];
+  const copy={...src, id:uid()};
   state.rows.splice(i+1,0,copy); renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${copy.id}"]`); if(tr){ tr.scrollIntoView({block:'center',behavior:'smooth'}); flashRow(tr); }
-  toast('Период продублирован — измените мероприятие или даты, чтобы убрать красный дубль','warn');
-}
-function alignRows(){
-  const ok=state.rows.length && state.rows.every(r=>dur(r));
-  if(!ok){ toast('Сначала заполните все даты корректно','err'); return; }
-  pushUndo('выравнивание подряд');
-  sortRows();
-  for(let i=1;i<state.rows.length;i++){
-    const prevEnd=pISO(state.rows[i-1].end), d=dur(state.rows[i]);
-    const s=addD(prevEnd,1);
-    state.rows[i].start=iso(s); state.rows[i].end=iso(addD(s,d-1));
-  }
-  mergeAdjacent(false);
-  renderAll(); save(); toast('Периоды состыкованы без пробелов','ok','Отменить',undo);
+  toast('Период продублирован — измените даты или мероприятие','warn');
 }
 function mergeManual(){
   const m=mergeAdjacent(true);
@@ -1108,16 +1075,16 @@ function mergeManual(){
   renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${m.survivor}"]`); tr&&flashRow(tr);
 }
-function clearRows(){
-  confirmModal('Очистить план?','Все '+state.rows.length+' периодов будут удалены. Действие можно отменить сразу после.','Очистить',()=>{
-    pushUndo('очистку плана'); state.rows=[]; renderAll(); save();
-    toast('План очищен','ok','Отменить',undo);
+function resetAll(){
+  confirmModal('Начать с чистого листа?','Фамилия, вид спорта и все записи плана будут удалены, сохранённые данные в браузере тоже. Действие можно отменить сразу после.','Стереть всё',()=>{
+    pushUndo('очистку плана');
+    state = blankState();
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    syncHeaderInputs(); renderAll();
+    $('saveText').textContent='Пустой план';
+    window.scrollTo({top:0,behavior:'smooth'});
+    toast('Чистый лист','ok','Отменить',undo);
   });
-}
-function loadDemo(){
-  pushUndo('загрузку примера');
-  state.rows=DEMO.map(r=>({id:uid(),start:r[0],end:r[1],location:r[2],type:r[3],discipline:r[4],result:r[5]}));
-  state.year=2027; syncHeaderInputs(); renderAll(); save(); toast('Пример загружен — год закрыт полностью','ok','Отменить',undo);
 }
 
 function safeName(s){ return (s||'Спортсмен').replace(/[\\/:*?"<>|]/g,'').trim().replace(/\s+/g,' ')||'Спортсмен'; }
@@ -1142,7 +1109,7 @@ function exportXlsx(){
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols']=[{wch:10},{wch:18},{wch:16},{wch:28},{wch:46},{wch:13},{wch:24}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'План');
-  const name=safeName(state.athlete)+' Индивидуальный план подготовки '+ymdDot(new Date())+'.xlsx';
+  const name=safeName(state.athlete)+' план мероприятий '+ymdDot(new Date())+'.xlsx';
   try{ XLSX.writeFile(wb,name); toast('Файл сохранён: '+name,'ok'); save(); }
   catch(e){ toast('Ошибка экспорта: '+e.message,'err'); }
 }
@@ -1176,7 +1143,7 @@ function importXlsx(file){
       const head=(aoa[headerIdx>=0?headerIdx:0]||[]).join('|');
       const timeline=/ФИО|Фамилия/i.test(head)&&aoa.some(r=>r&&r.length>=11&&flexDate(r[5])&&flexDate(r[6]));
       const startIdx = headerIdx>=0 ? headerIdx+1 : (timeline?1:0);
-      const rows=[];
+      const rows=[]; let homeSkipped=0;
       for(let i=startIdx;i<aoa.length;i++){
         const r=aoa[i]; if(!r) continue;
         if(r.some(c=>/дата\s*начала|наименование соревнований|планируемый результат/i.test(String(c||'')))) continue;
@@ -1185,25 +1152,28 @@ function importXlsx(file){
         const loc=String((timeline?r[7]:r[3])??'').trim();
         const typ=String((timeline?r[8]:r[4])??'').trim();
         if(!s&&!e&&!typ) continue;
+        if(isHome(typ)){ homeSkipped++; continue; }
         if(timeline&&!athlete&&r[1]) athlete=String(r[1]).trim();
         if(timeline&&!sport&&r[2]) sport=String(r[2]).trim();
-        rows.push({id:uid(), start:iso(s), end:iso(e), location:loc||'-', type:typ,
+        rows.push({id:uid(), start:iso(s), end:iso(e), location:loc, type:typ,
           discipline:String((timeline?r[9]:r[5])??'').trim(), result:String((timeline?r[10]:r[6])??'').trim()});
       }
-      if(!rows.length){ toast('В файле не найдено строк с данными','err'); return; }
+      if(!rows.length){
+        toast(homeSkipped? 'В файле только домашняя подготовка — она проставляется автоматически' : 'В файле не найдено строк с данными','err');
+        return;
+      }
       pushUndo('импорт файла');
       state.rows=rows;
-      if(athlete) state.athlete=athlete;
-      if(sport) state.sport=sport;
+      state.athlete=athlete; state.sport=sport;
       const first=rows.map(r=>pISO(r.start)).filter(Boolean).sort((a,b)=>a-b)[0];
       if(first) state.year=first.getFullYear();
       const m=mergeAdjacent(false);
       syncHeaderInputs(); renderAll(); save();
       const off=state.rows.filter(r=>!EVENTS.includes(r.type)||!CITIES.includes(r.location)).length;
       let msg='Импортировано периодов: '+state.rows.length;
-      if(athlete||sport) msg+=' · Фамилия и вид спорта заполнены';
+      if(homeSkipped) msg+=' · строк «дома» пропущено: '+homeSkipped;
       if(m.count) msg+=' · дублей объединено: '+m.count;
-      if(off) msg+=' · вне справочника: '+off+' (помечены красным)';
+      if(off) msg+=' · требуют выбора из справочника: '+off;
       toast(msg, off?'warn':'ok','Отменить',undo);
     }catch(e){ toast('Не удалось разобрать файл: '+e.message,'err'); }
   };
@@ -1228,7 +1198,7 @@ function changeYear(ny){
   state.year=ny; $('seasonLabel').textContent=ny;
   mergeAdjacent(false);
   renderAll(); save();
-  toast('Год плана: '+ny+' — даты перенесены','ok','Отменить',undo);
+  toast('Год плана: '+ny,'ok','Отменить',undo);
 }
 
 function renderAll(){
@@ -1239,21 +1209,25 @@ function renderAll(){
 }
 
 function init(){
-  load();
   const ys=$('fYear'); const nowY=new Date().getFullYear();
   for(let y=nowY-3;y<=nowY+4;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; ys.appendChild(o); }
+  load();
   SPORTS.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlSports').appendChild(o); });
   DISCIPLINES.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlDisciplines').appendChild(o); });
   RESULTS.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlResults').appendChild(o); });
   $('dictInfo').textContent = 'Справочники: '+CITIES.filter(c=>c!=='-').length+' городов · '+EVENTS.length+' мероприятий';
   syncHeaderInputs(); renderAll();
+  if(state.rows.length || state.athlete || state.sport){
+    $('saveText').textContent='Загружено из браузера';
+  } else {
+    $('saveText').textContent='Пустой план';
+  }
 
   $('fAthlete').addEventListener('input',e=>{ state.athlete=e.target.value; save(); });
   $('fSport').addEventListener('input',e=>{ state.sport=e.target.value; save(); });
   $('fYear').addEventListener('change',e=>changeYear(+e.target.value));
   $('btnAdd').onclick=addRow; $('btnAddBottom').onclick=addRow; $('btnEmptyAdd').onclick=addRow;
-  $('btnDemo').onclick=loadDemo;
-  $('btnAlign').onclick=alignRows; $('btnMerge').onclick=mergeManual; $('btnClear').onclick=clearRows;
+  $('btnMerge').onclick=mergeManual; $('btnClear').onclick=resetAll;
   $('btnExport').onclick=exportXlsx;
   $('btnImport').onclick=()=>$('fileImport').click();
   $('fileImport').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) importXlsx(f); e.target.value=''; });
