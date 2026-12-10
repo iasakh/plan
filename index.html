@@ -1229,7 +1229,7 @@ function renderAll(){
 
 function init(){
   const ys=$('fYear'); const nowY=new Date().getFullYear();
-  for(let y=nowY-3;y<=nowY+4;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; ys.appendChild(o); }
+  for(let y=nowY-1;y<=nowY+2;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; ys.appendChild(o); }
   load();
   SPORTS.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlSports').appendChild(o); });
   DISCIPLINES.forEach(s=>{ const o=document.createElement('option'); o.value=s; $('dlDisciplines').appendChild(o); });
