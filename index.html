@@ -938,8 +938,23 @@ function renderTable(){
       inp.addEventListener('change',()=>{ r[field]=inp.value; pushUndo('изменение даты'); commitEdit(r,{resort:field==='start'}); });
       td.appendChild(inp); return td;
     };
-    tr.appendChild(mkDate('start',r.start));
-    tr.appendChild(mkDate('end',r.end));
+    const tdStart=mkDate('start',r.start);
+    const tdEnd=mkDate('end',r.end);
+    tr.appendChild(tdStart); tr.appendChild(tdEnd);
+    /* Календарь «Даты завершения» открывается на месяце даты начала */
+    const inpStart=tdStart.querySelector('input');
+    const inpEnd=tdEnd.querySelector('input');
+    let endPrefill=false;
+    inpEnd.addEventListener('focus',()=>{
+      if(!inpEnd.value && inpStart.value){
+        inpEnd.value=inpStart.value;   // временно — чтобы календарь открылся на нужном месяце
+        endPrefill=true;
+      }
+    });
+    inpEnd.addEventListener('input',()=>{ endPrefill=false; });  // пользователь сам выбрал дату
+    inpEnd.addEventListener('blur',()=>{
+      if(endPrefill){ inpEnd.value=''; endPrefill=false; }       // закрыл календарь без выбора — очищаем
+    });
     const tdL=document.createElement('td'); tdL.className='c-loc'; tdL.dataset.label='Место проведения';
     const cIn=document.createElement('input'); cIn.type='text'; cIn.className='city-in';
     cIn.value=cityLabel(r.location); cIn.placeholder='Начните вводить…'; cIn.autocomplete='off';
