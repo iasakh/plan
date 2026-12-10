@@ -385,9 +385,7 @@ footer .sep{color:var(--line)}
             <th>Дата начала</th>
             <th>Дата завершения</th>
             <th>Место проведения</th>
-            <th>Вид сбора /
-Наименование соревнований /
-отпуск, больничный</th>
+            <th>Мероприятие</th>
             <th>Дисциплина</th>
             <th>Планируемый результат (место)</th>
             <th style="min-width:84px"></th>
@@ -440,9 +438,23 @@ const EVENTS = Object.freeze(['УТМ','УТМ РФ','Чемпионат ДФО 
 const SPORTS = ['Бокс','Спортивная борьба','Прыжки в воду','Каратэ','Теннис','Художественная гимнастика','Чир спорт','Лёгкая атлетика','Пулевая стрельба','Тяжёлая атлетика','Тхэквондо'];
 const DISCIPLINES = ['ВК 54','ВП 60','Бег 100 м.'];
 const RESULTS = ['1-3 м.','2-4 м.','3-5 м.','4-6 м.','5-7 м.','6-8 м.','7-9 м.','8-10 м.'];
-const COLOR_KEYS = [['ВС','#ff847f'],['МС','#8a8f98'],['тпуск','#c9f2cf'],['больнич','#f5a3a3'],['УТМ','#7fc8ff'],['РФ','#33a7ff'],['УМО','#b06be0'],['МР','#ffa500']];
+
+/* 1) ТОЧНЫЕ цвета по полному названию — проверяются ПЕРВЫМИ.
+      Именно это разделяет «УТМ» и «УТМ РФ»: подстрока «УТМ» есть в обоих,
+      поэтому поиск по подстроке всегда давал один и тот же цвет. */
+const EXACT_COLORS = {
+  'утм':    '#7fc8ff',
+  'утм рф': '#33a7ff'
+};
+/* 2) Запасной поиск по подстроке (ВС/МС/МР/отпуск и т.п.).
+      Длинные ключи проверяются раньше коротких. */
+const COLOR_KEYS = [['ВС','#ff847f'],['МС','#8a8f98'],['тпуск','#c9f2cf'],['больнич','#f5a3a3'],['УТМ РФ','#33a7ff'],['УТМ','#7fc8ff'],['РФ','#33a7ff'],['УМО','#b06be0'],['МР','#ffa500']];
 const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+/* Подписи на полосах таймлайна: без этого «УТМ РФ» обрезалось до «УТМ»
+   и легенда склеивала оба мероприятия в одну плашку. */
 const TIMELINE_LABELS = {
+  'утм':'УТМ',
+  'утм рф':'УТМ РФ',
   'тренировочное мероприятие':'ТМ',
   'спортивная подготовка':'выезд'
 };
@@ -460,11 +472,18 @@ const esc = s => { const x=document.createElement('div'); x.textContent = s==nul
 const dur = r => { const a=pISO(r.start), b=pISO(r.end); return (a&&b&&b>=a) ? spanDays(a,b) : null; };
 const isLeave = t => /^(отпуск|больничный)/i.test(t||'');
 const isHome = t => norm(t)===norm(HOME_TYPE);
-const isStart = t => /\((ВС|МС|МР)\)/.test(t||'') || /соревнован|кубок|чемпионат|первенство/i.test(t||'');
+const isStart = t => /\((ВС|МС|МР)\)/.test(t||'') || /соревнован|кубок|чемпионат|первенство|спартакиада/i.test(t||'');
 const norm = s => String(s||'').trim().toLowerCase();
 const rowKey = r => [r.type,r.location,r.discipline,r.result].map(norm).join('|');
 const cityLabel = v => v==='-' ? '—' : (v||'');
-function typeColor(t){ t=t||''; for(const [k,c] of COLOR_KEYS) if(t.includes(k)) return c; return '#3498db'; }
+function typeColor(t){
+  const s=String(t||'').trim();
+  const exact=EXACT_COLORS[s.toLowerCase()];
+  if(exact) return exact;
+  const keys=[...COLOR_KEYS].sort((a,b)=>b[0].length-a[0].length);
+  for(const [k,c] of keys) if(s.includes(k)) return c;
+  return '#3498db';
+}
 function shortType(t){
   const s=String(t||'').trim();
   const override=TIMELINE_LABELS[s.toLowerCase()];
@@ -927,10 +946,10 @@ function renderTable(){
     cIn.setAttribute('aria-label','Место проведения');
     cityCombo.bind(cIn,r,tr);
     tdL.appendChild(cIn); tr.appendChild(tdL);
-    const tdT=document.createElement('td'); tdT.className='c-type'; tdT.dataset.label='Вид сбора / мероприятие';
+    const tdT=document.createElement('td'); tdT.className='c-type'; tdT.dataset.label='Мероприятие';
     const eIn=document.createElement('input'); eIn.type='text'; eIn.className='event-in';
     eIn.value=r.type||''; eIn.placeholder='Начните вводить…'; eIn.autocomplete='off';
-    eIn.setAttribute('aria-label','Вид сбора / наименование соревнований');
+    eIn.setAttribute('aria-label','Мероприятие');
     eventCombo.bind(eIn,r,tr);
     tdT.appendChild(eIn); tr.appendChild(tdT);
     const tdD=document.createElement('td'); tdD.className='c-disc'; tdD.dataset.label='Дисциплина';
@@ -1103,7 +1122,7 @@ function exportXlsx(){
   sortRows();
   const aoa=[
     ['Фамилия', state.athlete||'', 'Вид спорта', state.sport||''],
-    ['№ п/п','Дата начала','Дата завершения','Место проведения','Вид сбора /\nНаименование соревнований /\nотпуск, больничный','Дисциплина','Планируемый результат (место)']
+    ['№ п/п','Дата начала','Дата завершения','Место проведения','Мероприятие','Дисциплина','Планируемый результат (место)']
   ];
   state.rows.forEach((r,i)=>aoa.push([i+1, dmy(pISO(r.start)), dmy(pISO(r.end)), r.location||'', r.type||'', r.discipline||'', r.result||'']));
   const ws=XLSX.utils.aoa_to_sheet(aoa);
