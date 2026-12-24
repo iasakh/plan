@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спортивные таймлайны</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light-gray: #f9f9f9;
+            --medium-gray: #f5f5f5;
+            --dark-gray: #666666;
+            --border-color: #ddd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--light-gray);
+            line-height: 1.6;
+        }
+        h1, h2 { color: #2c3e50; margin-top: 0; }
+        h1 { font-size: 2em; margin-bottom: 20px; text-align: center; }
+        h2 { font-size: 1.3em; margin-bottom: 15px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        .filters { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .filter-section { margin-bottom: 15px; }
+        .filter-section:last-child { margin-bottom: 0; }
+        .file-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .file-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            margin: 0;
+        }
+        .file-button:hover { background: #219a52; }
+        .file-status {
+            color: var(--dark-gray);
+            font-size: 14px;
+            font-style: italic;
+        }
+        .file-status.loaded { color: var(--success); font-weight: 600; }
+        .file-hint {
+            width: 100%;
+            font-size: 13px;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+        #file-input { display: none; }
+        .sport-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .sport-filters label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: var(--medium-gray);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9em;
+        }
+        .sport-filters label:hover { background: #e0e0e0; }
+        .sport-filters input[type="checkbox"] { margin: 0; }
+        .date-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+        .date-filter { display: flex; flex-direction: column; min-width: 200px; }
+        label { font-weight: 600; margin-bottom: 5px; color: #555; }
+        select, input[type="checkbox"] {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            align-self: end;
+            height: fit-content;
+        }
+        button:hover { background: #2980b9; }
+        /* Шапка: горизонтальные отступы 20px — как у карточки спорта.
+           Теперь шкала и таймлайны одинаковой ширины и выровнены */
+        .timeline-header-container {
+            position: relative;
+            width: 100%;
+            margin: 20px 0;
+            padding: 0 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .timeline-header {
+            display: block;
+            width: 100%;
+            height: 50px;
+            background: white;
+        }
+        .loading { text-align: center; padding: 40px; color: var(--dark-gray); }
+        .sport-group {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .sport-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .athlete-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            background: var(--medium-gray);
+            border-radius: 8px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+        .athlete-filters label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+        .athlete-filters input[type="checkbox"] { margin: 0; }
+        .timelines-wrapper {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            position: relative;
+        }
+        .timeline-container {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .month-lines-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* Было #eee на фоне #f0f0f0 — почти невидимо. Теперь контрастно */
+        .month-line-overlay {
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 1px;
+            background: #c9c9c9;
+        }
+        .current-date-overlay {
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 1px;
+            background: var(--danger);
+            z-index: 5;
+            pointer-events: none;
+        }
+        .event {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 70%;
+            padding: 0 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: black;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            box-sizing: border-box;
+            line-height: 28px;
+            min-width: 25px;
+            font-weight: 500;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            z-index: 10;
+        }
+        .event:hover { transform: translateY(-50%) scale(1.05); z-index: 20; }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            z-index: 1000;
+            max-width: 300px;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transform: translateY(-10px);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.2s;
+            transform-origin: top center;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .tooltip.visible { transform: translateY(0); opacity: 1; }
+        .tooltip-content { margin: 0; }
+        .tooltip-content strong { display: block; margin-bottom: 5px; color: var(--gold); }
+        #timeline-svg { background: white; }
+        #timeline-svg text {
+            font-size: 12px;
+            fill: #666;
+            text-anchor: middle;
+            font-weight: 500;
+        }
+        #timeline-svg line.month-line { stroke: #bbb; stroke-width: 1; }
+        .error {
+            background: #fee;
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #fcc;
+            margin: 20px 0;
+        }
+        .info-box {
+            background: #e8f4fd;
+            color: #1a5c8a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #b3d9f2;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .info-box strong { display: block; margin-bottom: 8px; font-size: 1.1em; }
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        @media (max-width: 768px) {
+            .date-filters { flex-direction: column; gap: 10px; }
+            .date-filter { min-width: 100%; }
+            .controls { flex-direction: column; align-items: stretch; }
+            button { width: 100%; }
+            .sport-header { flex-direction: column; align-items: stretch; }
+            .athlete-filters { max-height: 120px; }
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Календарь спортивных мероприятий</h1>
+        <div class="card filters">
+            <div class="filter-section">
+                <h2>📂 Файл данных</h2>
+                <div class="file-controls">
+                    <label for="file-input" class="file-button">
+                        <span id="file-button-text">Выбрать файл .xlsx</span>
+                    </label>
+                    <input type="file" id="file-input" accept=".xlsx,.xls">
+                    <span id="file-status" class="file-status">Файл не загружен</span>
+                    <span class="file-hint">
+                        Файл автоматически сохранится в браузере — при следующем открытии выбирать его не нужно
+                    </span>
+                </div>
+            </div>
+            <div class="filter-section">
+                <h2>Фильтры видов спорта</h2>
+                <div id="sport-filters" class="sport-filters"></div>
+            </div>
+            <div class="filter-section">
+                <h2>Настройки отображения</h2>
+                <div class="controls">
+                    <div class="date-filters">
+                        <div class="date-filter">
+                            <label for="start-month">Начальный месяц:</label>
+                            <select id="start-month">
+                                <option value="0">Январь</option>
+                                <option value="1">Февраль</option>
+                                <option value="2">Март</option>
+                                <option value="3">Апрель</option>
+                                <option value="4">Май</option>
+                                <option value="5">Июнь</option>
+                                <option value="6">Июль</option>
+                                <option value="7">Август</option>
+                                <option value="8">Сентябрь</option>
+                                <option value="9">Октябрь</option>
+                                <option value="10">Ноябрь</option>
+                                <option value="11">Декабрь</option>
+                            </select>
+                        </div>
+                        <div class="date-filter">
+                            <label for="end-month">Конечный месяц:</label>
+                            <select id="end-month">
+                                <option value="0">Январь</option>
+                                <option value="1">Февраль</option>
+                                <option value="2">Март</option>
+                                <option value="3">Апрель</option>
+                                <option value="4">Май</option>
+                                <option value="5">Июнь</option>
+                                <option value="6">Июль</option>
+                                <option value="7">Август</option>
+                                <option value="8">Сентябрь</option>
+                                <option value="9">Октябрь</option>
+                                <option value="10">Ноябрь</option>
+                                <option value="11" selected>Декабрь</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="color-by-place">
+                        <label for="color-by-place" style="margin: 0;">Раскраска по местам</label>
+                    </div>
+                    <button id="refresh-data" type="button">
+                        <span class="button-text">Обновить данные</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="timeline-header-container">
+            <svg id="timeline-svg" class="timeline-header"></svg>
+        </div>
+        <div id="loading" class="loading">Загрузка данных...</div>
+        <div id="file-required" class="info-box" style="display: none;">
+            <strong>👆 Выберите файл с данными</strong>
+            Нажмите на зелёную кнопку «Выбрать файл .xlsx» вверху страницы
+        </div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="timelines-container"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let groupedData = {};
+        let sportFilters = {};
+        let athleteFilters = {};
+        let colorByPlace = false;
+        const CACHE_DURATION = 60 * 60 * 1000; // 1 час
+        const DAY = 86400000;
+        const isFileProtocol = window.location.protocol === 'file:';
+
+        const EVENT_COLORS = {
+            'ВС': '#ff847f',
+            'МС': '#666666',
+            'тпуск': '#e0fae3',
+            'Сах': '#bef3ff',
+            'подготовка': '#7fc8ff',
+            'Трениро': '#33a7ff',
+            'УМО': '#9932cc',
+            'МР': '#ffa500'
+        };
+
+        const Utils = {
+            arrayBufferToBase64(buffer) {
+                let binary = '';
+                const bytes = new Uint8Array(buffer);
+                for (let i = 0; i < bytes.byteLength; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return window.btoa(binary);
+            },
+            base64ToArrayBuffer(base64) {
+                const binary_string = window.atob(base64);
+                const len = binary_string.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binary_string.charCodeAt(i);
+                }
+                return bytes.buffer;
+            },
+            escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        };
+
+        class CacheManager {
+            static saveToCache(data, fileName = null) {
+                try {
+                    localStorage.setItem('sportsData', Utils.arrayBufferToBase64(data));
+                    localStorage.setItem('cacheTime', Date.now());
+                    if (fileName) localStorage.setItem('fileName', fileName);
+                    return true;
+                } catch (error) {
+                    console.warn('Не удалось сохранить в кэш:', error);
+                    return false;
+                }
+            }
+            static loadFromCache() {
+                try {
+                    const cachedData = localStorage.getItem('sportsData');
+                    const cacheTime = localStorage.getItem('cacheTime');
+                    if (cachedData && cacheTime && Date.now() - cacheTime < CACHE_DURATION) {
+                        return Utils.base64ToArrayBuffer(cachedData);
+                    }
+                } catch (error) {
+                    console.warn('Ошибка чтения кэша:', error);
+                    this.clearCache();
+                }
+                return null;
+            }
+            static async loadFromServer() {
+                const response = await fetch('test11.xlsx');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.arrayBuffer();
+                this.saveToCache(data, 'test11.xlsx');
+                return data;
+            }
+            static clearCache() {
+                try {
+                    localStorage.removeItem('sportsData');
+                    localStorage.removeItem('cacheTime');
+                    localStorage.removeItem('fileName');
+                } catch (error) { /* ignore */ }
+            }
+        }
+
+        class DataManager {
+            static parseExcelDate(value) {
+                try {
+                    if (!value) return null;
+                    if (value instanceof Date) return value;
+                    if (typeof value === 'number') return new Date((value - 25569) * DAY);
+                    const parts = value.toString().split(/[\/\-\.]/);
+                    if (parts.length !== 3) return null;
+                    const [d, m, y] = parts.map(part => parseInt(part));
+                    if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+                    return new Date(y, m - 1, d);
+                } catch (error) {
+                    console.warn('Ошибка парсинга даты:', value, error);
+                    return null;
+                }
+            }
+            static groupData(data) {
+                const grouped = {};
+                for (let i = 1; i < data.length; i++) {
+                    const row = data[i];
+                    if (!row || !row[1] || !row[2]) continue;
+                    const sport = row[2].toString().trim();
+                    const athlete = row[1].toString().trim();
+                    if (!grouped[sport]) grouped[sport] = {};
+                    if (!grouped[sport][athlete]) grouped[sport][athlete] = [];
+                    const event = {
+                        start: this.parseExcelDate(row[5]),
+                        end: this.parseExcelDate(row[6]),
+                        description: row[7] ? row[7].toString().trim() : '',
+                        type: row[8] ? row[8].toString().trim() : '',
+                        discipline: row[9] ? row[9].toString().trim() : '',
+                        place: row[10] ? row[10].toString().trim() : ''
+                    };
+                    if (event.start && event.end) {
+                        grouped[sport][athlete].push(event);
+                    }
+                }
+                return grouped;
+            }
+        }
+
+        class ColorManager {
+            static getEventColor(event) {
+                if (colorByPlace) {
+                    const place = parseInt(event.place);
+                    if (!isNaN(place)) {
+                        switch (place) {
+                            case 1: return '#FFD700'; // Золото
+                            case 2: return '#C0C0C0'; // Серебро
+                            case 3: return '#CD7F32'; // Бронза
+                            case 4: case 5: case 6: case 7: case 8:
+                                return '#32CD32';
+                            default: return '#00BFFF';
+                        }
+                    }
+                    return '#FFF'; // Нет места → белый (как ты просил раньше)
+                }
+                const type = event.type || '';
+                return EVENT_COLORS[Object.keys(EVENT_COLORS).find(k => type.includes(k))] || '#3498db';
+            }
+        }
+
+        class UIManager {
+            static showLoading(show = true) {
+                const el = document.getElementById('loading');
+                if (el) el.style.display = show ? 'block' : 'none';
+            }
+            static showFileRequired(show = true) {
+                const el = document.getElementById('file-required');
+                if (el) el.style.display = show ? 'block' : 'none';
+            }
+            static showError(message) {
+                const el = document.getElementById('error');
+                if (el) { el.textContent = message; el.style.display = 'block'; }
+            }
+            static hideError() {
+                const el = document.getElementById('error');
+                if (el) el.style.display = 'none';
+            }
+            static updateRefreshButton(loading = false) {
+                const button = document.getElementById('refresh-data');
+                const buttonText = button.querySelector('.button-text') || button;
+                if (loading) {
+                    buttonText.innerHTML = '<span class="loading-spinner"></span> Обновление...';
+                    button.disabled = true;
+                } else {
+                    buttonText.textContent = 'Обновить данные';
+                    button.disabled = false;
+                }
+            }
+            static updateFileStatus(fileName = null, isCache = false) {
+                const el = document.getElementById('file-status');
+                if (el) {
+                    if (fileName) {
+                        el.textContent = isCache ? `✓ Из кэша: ${fileName}` : `✓ Загружен: ${fileName}`;
+                        el.classList.add('loaded');
+                    } else {
+                        el.textContent = 'Файл не загружен';
+                        el.classList.remove('loaded');
+                    }
+                }
+            }
+        }
+
+        class TooltipManager {
+            static activeTooltip = null;
+            static timeoutId = null;
+            static clickHandler = null;
+            static createTooltip(event) {
+                this.removeTooltip();
+                const tooltip = document.createElement('div');
+                tooltip.className = 'tooltip';
+                const startDate = event.start ? event.start.toLocaleDateString('ru-RU') : 'Не указана';
+                const endDate = event.end ? event.end.toLocaleDateString('ru-RU') : 'Не указана';
+                const place = event.place ? `${event.place} место` : 'Место не указано';
+                tooltip.innerHTML = `
+                    <div class="tooltip-content">
+                        <strong>${Utils.escapeHtml(event.type || 'Без названия')}</strong>
+                        ${startDate} - ${endDate}<br>
+                        ${Utils.escapeHtml(event.description || '')}<br>
+                        ${Utils.escapeHtml(event.discipline || '')} - ${place}
+                    </div>
+                `;
+                document.body.appendChild(tooltip);
+                return tooltip;
+            }
+            static showTooltip(e, tooltip) {
+                this.removeTooltip();
+                const target = e.currentTarget;
+                const updatePosition = () => {
+                    const rect = target.getBoundingClientRect();
+                    tooltip.style.left = `${rect.left + window.scrollX}px`;
+                    tooltip.style.top = `${rect.top + window.scrollY - tooltip.offsetHeight - 10}px`;
+                };
+                updatePosition();
+                tooltip.classList.add('visible');
+                this.activeTooltip = tooltip;
+                this.timeoutId = setTimeout(() => this.removeTooltip(), 5000);
+                this.clickHandler = (event) => {
+                    if (!target.contains(event.target) && !tooltip.contains(event.target)) {
+                        this.removeTooltip();
+                    }
+                };
+                document.addEventListener('click', this.clickHandler);
+                const repositionHandler = () => {
+                    if (this.activeTooltip === tooltip) updatePosition();
+                };
+                window.addEventListener('scroll', repositionHandler);
+                window.addEventListener('resize', repositionHandler);
+                setTimeout(() => {
+                    window.removeEventListener('scroll', repositionHandler);
+                    window.removeEventListener('resize', repositionHandler);
+                }, 5000);
+            }
+            static removeTooltip() {
+                if (this.activeTooltip) {
+                    this.activeTooltip.remove();
+                    this.activeTooltip = null;
+                }
+                if (this.timeoutId) {
+                    clearTimeout(this.timeoutId);
+                    this.timeoutId = null;
+                }
+                if (this.clickHandler) {
+                    document.removeEventListener('click', this.clickHandler);
+                    this.clickHandler = null;
+                }
+            }
+        }
+
+        class SportsTimelineApp {
+            constructor() {
+                this.startMonth = 0;
+                this.endMonth = 11;
+                this.monthFractions = [];   // доли 0..1 границ месяцев (по реальным дням!)
+                this.todayFraction = null;  // доля 0..1 для линии "сегодня"
+                this.initializeEventListeners();
+                this.loadAndRender();
+            }
+
+            initializeEventListeners() {
+                const startMonthSelect = document.getElementById('start-month');
+                const endMonthSelect = document.getElementById('end-month');
+
+                startMonthSelect.addEventListener('change', () => {
+                    this.startMonth = parseInt(startMonthSelect.value);
+                    if (this.endMonth < this.startMonth) {
+                        this.endMonth = this.startMonth;
+                        endMonthSelect.value = String(this.endMonth);
+                    }
+                    this.renderTimelines();
+                });
+                endMonthSelect.addEventListener('change', () => {
+                    this.endMonth = parseInt(endMonthSelect.value);
+                    if (this.endMonth < this.startMonth) {
+                        this.startMonth = this.endMonth;
+                        startMonthSelect.value = String(this.startMonth);
+                    }
+                    this.renderTimelines();
+                });
+                document.getElementById('color-by-place').addEventListener('change', (e) => {
+                    colorByPlace = e.target.checked;
+                    this.renderTimelines();
+                });
+                document.getElementById('refresh-data').addEventListener('click', () => {
+                    this.refreshData();
+                });
+                document.getElementById('file-input').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) this.loadManualFile(file);
+                });
+            }
+
+            loadManualFile(file) {
+                UIManager.showLoading(true);
+                UIManager.hideError();
+                UIManager.showFileRequired(false);
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const data = event.target.result;
+                    CacheManager.saveToCache(data, file.name);
+                    this.processData(data);
+                    UIManager.updateFileStatus(file.name, false);
+                };
+                reader.onerror = () => {
+                    UIManager.showLoading(false);
+                    UIManager.showError('Ошибка чтения файла. Попробуйте ещё раз.');
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            processData(data) {
+                try {
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: null });
+                    groupedData = DataManager.groupData(jsonData);
+                    if (Object.keys(groupedData).length === 0) {
+                        UIManager.showLoading(false);
+                        UIManager.showError('Файл не содержит данных. Проверьте структуру файла.');
+                        return;
+                    }
+                    this.initializeFilters();
+                    this.renderAll();
+                    UIManager.showLoading(false);
+                    UIManager.showFileRequired(false);
+                    UIManager.hideError();
+                } catch (error) {
+                    console.error('Ошибка обработки файла:', error);
+                    UIManager.showLoading(false);
+                    UIManager.showError('Не удалось обработать файл. Проверьте, что это корректный .xlsx файл.');
+                }
+            }
+
+            async loadAndRender() {
+                UIManager.hideError();
+                if (isFileProtocol) {
+                    const cachedData = CacheManager.loadFromCache();
+                    if (cachedData) {
+                        UIManager.showLoading(true);
+                        this.processData(cachedData);
+                        UIManager.updateFileStatus(localStorage.getItem('fileName') || 'файл', true);
+                    } else {
+                        UIManager.showLoading(false);
+                        UIManager.showFileRequired(true);
+                        UIManager.updateFileStatus(null);
+                    }
+                    return;
+                }
+                try {
+                    UIManager.showLoading(true);
+                    UIManager.updateRefreshButton(true);
+                    const cachedData = CacheManager.loadFromCache();
+                    if (cachedData) {
+                        this.processData(cachedData);
+                        UIManager.updateFileStatus(localStorage.getItem('fileName') || 'test11.xlsx', true);
+                        return;
+                    }
+                    const data = await CacheManager.loadFromServer();
+                    this.processData(data);
+                    UIManager.updateFileStatus('test11.xlsx', false);
+                } catch (error) {
+                    console.error('Ошибка загрузки файла:', error);
+                    UIManager.showLoading(false);
+                    UIManager.showFileRequired(true);
+                    UIManager.showError('Не удалось загрузить test11.xlsx автоматически. Выберите файл вручную.');
+                } finally {
+                    UIManager.updateRefreshButton(false);
+                }
+            }
+
+            async refreshData() {
+                if (isFileProtocol) {
+                    CacheManager.clearCache();
+                    document.getElementById('file-input').click();
+                    return;
+                }
+                try {
+                    UIManager.updateRefreshButton(true);
+                    UIManager.showLoading(true);
+                    UIManager.hideError();
+                    CacheManager.clearCache();
+                    const data = await CacheManager.loadFromServer();
+                    this.processData(data);
+                    UIManager.updateFileStatus('test11.xlsx', false);
+                } catch (error) {
+                    UIManager.showError('Ошибка обновления данных. Выберите файл вручную.');
+                } finally {
+                    UIManager.showLoading(false);
+                    UIManager.updateRefreshButton(false);
+                }
+            }
+
+            initializeFilters() {
+                sportFilters = {};
+                athleteFilters = {};
+                Object.keys(groupedData).forEach(sport => {
+                    sportFilters[sport] = true;
+                    Object.keys(groupedData[sport]).forEach(athlete => {
+                        athleteFilters[`${sport}-${athlete}`] = true;
+                    });
+                });
+            }
+
+            renderAll() {
+                this.renderSportFilters();
+                this.renderTimelines();
+            }
+
+            renderSportFilters() {
+                const container = document.getElementById('sport-filters');
+                container.innerHTML = '';
+                Object.keys(groupedData).sort().forEach(sport => {
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = sportFilters[sport];
+                    checkbox.addEventListener('change', () => {
+                        sportFilters[sport] = checkbox.checked;
+                        this.renderTimelines();
+                    });
+                    label.append(checkbox, sport);
+                    container.appendChild(label);
+                });
+            }
+
+            renderTimelines() {
+                // Сохраняем позицию прокрутки и возвращаем её СИНХРОННО,
+                // до отрисовки кадра — без рывков и прыжков
+                const scrollY = window.scrollY;
+                const container = document.getElementById('timelines-container');
+                container.innerHTML = '';
+                this.renderTimelineHeader();
+                Object.keys(groupedData).sort().forEach(sport => {
+                    if (!sportFilters[sport]) return;
+                    container.appendChild(this.createSportGroup(sport));
+                });
+                window.scrollTo(0, scrollY);
+            }
+
+            renderTimelineHeader() {
+                const svg = document.getElementById('timeline-svg');
+                svg.innerHTML = '';
+                const ns = 'http://www.w3.org/2000/svg';
+                const year = new Date().getFullYear();
+                const startDate = new Date(year, this.startMonth, 1);
+                const endDate = new Date(year, this.endMonth + 1, 0);
+                // То же количество дней, что и в generateTimeline!
+                const totalDays = Math.round((endDate - startDate) / DAY) + 1;
+                const monthCount = this.endMonth - this.startMonth + 1;
+
+                // Границы месяцев по РЕАЛЬНЫМ дням, в долях (не в пикселях!)
+                this.monthFractions = [];
+                for (let i = 0; i <= monthCount; i++) {
+                    const boundary = new Date(year, this.startMonth + i, 1);
+                    const days = Math.round((boundary - startDate) / DAY);
+                    this.monthFractions.push(days / totalDays);
+                }
+
+                // Вертикальные линии (проценты SVG = проценты таймлайнов)
+                this.monthFractions.forEach(f => {
+                    const line = document.createElementNS(ns, 'line');
+                    const x = `${f * 100}%`;
+                    line.setAttribute('x1', x);
+                    line.setAttribute('y1', '0');
+                    line.setAttribute('x2', x);
+                    line.setAttribute('y2', '100%');
+                    line.setAttribute('class', 'month-line');
+                    svg.appendChild(line);
+                });
+
+                // Подписи месяцев — по центру каждого месяца
+                const monthNames = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+                for (let i = 0; i < monthCount; i++) {
+                    const mid = (this.monthFractions[i] + this.monthFractions[i + 1]) / 2;
+                    const text = document.createElementNS(ns, 'text');
+                    text.setAttribute('x', `${mid * 100}%`);
+                    text.setAttribute('y', '50%');
+                    text.setAttribute('dy', '0.35em');
+                    text.textContent = monthNames[(this.startMonth + i) % 12];
+                    svg.appendChild(text);
+                }
+
+                // Линия "сегодня" — тот же знаменатель, что у событий
+                const now = new Date();
+                const periodEnd = new Date(year, this.endMonth + 1, 1);
+                if (now >= startDate && now < periodEnd) {
+                    this.todayFraction = (now - startDate) / (totalDays * DAY);
+                } else {
+                    this.todayFraction = null;
+                }
+            }
+
+            createSportGroup(sport) {
+                const sportGroup = document.createElement('div');
+                sportGroup.className = 'sport-group';
+                sportGroup.dataset.sport = sport;
+
+                const timelinesWrapper = document.createElement('div');
+                timelinesWrapper.className = 'timelines-wrapper';
+                timelinesWrapper.appendChild(this.createMonthLinesOverlay());
+
+                const header = document.createElement('div');
+                header.className = 'sport-header';
+                header.innerHTML = `<h2>${Utils.escapeHtml(sport)}</h2>`;
+                header.appendChild(this.createAthleteFilters(sport, timelinesWrapper));
+                sportGroup.appendChild(header);
+
+                Object.keys(groupedData[sport]).sort().forEach(athlete => {
+                    if (!athleteFilters[`${sport}-${athlete}`]) return;
+                    timelinesWrapper.appendChild(this.createAthleteRow(sport, athlete));
+                });
+
+                sportGroup.appendChild(timelinesWrapper);
+                return sportGroup;
+            }
+
+            createAthleteRow(sport, athlete) {
+                const row = document.createElement('div');
+                row.className = 'athlete-container';
+                row.dataset.athlete = athlete;
+                const timeline = document.createElement('div');
+                timeline.className = 'timeline-container';
+                this.generateTimeline(groupedData[sport][athlete], timeline);
+                row.appendChild(timeline);
+                return row;
+            }
+
+            createMonthLinesOverlay() {
+                const overlay = document.createElement('div');
+                overlay.className = 'month-lines-overlay';
+                // Проценты вместо пикселей — линии совпадают с событиями при любой ширине
+                this.monthFractions.forEach(f => {
+                    const line = document.createElement('div');
+                    line.className = 'month-line-overlay';
+                    line.style.left = `${f * 100}%`;
+                    overlay.appendChild(line);
+                });
+                if (this.todayFraction !== null) {
+                    const todayLine = document.createElement('div');
+                    todayLine.className = 'current-date-overlay';
+                    todayLine.style.left = `${this.todayFraction * 100}%`;
+                    overlay.appendChild(todayLine);
+                }
+                return overlay;
+            }
+
+            createAthleteFilters(sport, wrapper) {
+                const container = document.createElement('div');
+                container.className = 'athlete-filters';
+                Object.keys(groupedData[sport]).sort().forEach(athlete => {
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = athleteFilters[`${sport}-${athlete}`];
+                    checkbox.addEventListener('change', () => {
+                        athleteFilters[`${sport}-${athlete}`] = checkbox.checked;
+                        // ТОЧЕЧНОЕ обновление: трогаем только строку этого спортсмена.
+                        // Страница не пересоздаётся → высота не обрушивается → скролл на месте
+                        if (checkbox.checked) {
+                            const row = this.createAthleteRow(sport, athlete);
+                            const rows = Array.from(wrapper.querySelectorAll('.athlete-container'));
+                            const before = rows.find(r => r.dataset.athlete > athlete);
+                            wrapper.insertBefore(row, before || null);
+                        } else {
+                            const row = Array.from(wrapper.querySelectorAll('.athlete-container'))
+                                .find(r => r.dataset.athlete === athlete);
+                            if (row) row.remove();
+                        }
+                    });
+                    label.append(checkbox, athlete);
+                    container.appendChild(label);
+                });
+                return container;
+            }
+
+            generateTimeline(events, container) {
+                container.innerHTML = '';
+                const year = new Date().getFullYear();
+                const startDate = new Date(year, this.startMonth, 1);
+                const endDate = new Date(year, this.endMonth + 1, 0);
+                const totalDays = Math.round((endDate - startDate) / DAY) + 1;
+                events.forEach(event => {
+                    if (event.start > endDate || event.end < startDate) return;
+                    const eventStart = new Date(Math.max(event.start, startDate));
+                    const eventEnd = new Date(Math.min(event.end, endDate));
+                    const eventDuration = Math.round((eventEnd - eventStart) / DAY) + 1;
+                    const startOffset = Math.round((eventStart - startDate) / DAY);
+                    const left = (startOffset / totalDays) * 100;
+                    const width = (eventDuration / totalDays) * 100;
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = 'event';
+                    eventDiv.style.left = `${left}%`;
+                    eventDiv.style.width = `${Math.max(width, 0.5)}%`;
+                    eventDiv.textContent = event.type || 'Событие';
+                    eventDiv.style.backgroundColor = ColorManager.getEventColor(event);
+                    eventDiv.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const tooltip = TooltipManager.createTooltip(event);
+                        TooltipManager.showTooltip(e, tooltip);
+                    });
+                    container.appendChild(eventDiv);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new SportsTimelineApp();
+        });
+    </script>
+</body>
+</html>
