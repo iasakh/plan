@@ -460,9 +460,11 @@ const TIMELINE_LABELS = {
 };
 
 const $ = id => document.getElementById(id);
-const uid = () => 'r' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+const uid = () => (window.crypto && crypto.randomUUID) ? 'r'+crypto.randomUUID() : 'r' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
 const pad = n => String(n).padStart(2,'0');
-const pISO = s => { if(!s) return null; const p = s.split('-').map(Number); if(p.length!==3||p.some(isNaN)) return null; const d=new Date(p[0],p[1]-1,p[2]); return isNaN(d)?null:d; };
+/* Строгий парсер: Date('2025-02-30') молча превращается в 2 марта —
+   проверяем обратным сравнением компонентов, такие даты теперь null. */
+const pISO = s => { if(!s || typeof s!=='string') return null; const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null; const y=+m[1], mo=+m[2], da=+m[3]; if(mo<1||mo>12||da<1) return null; const d=new Date(y,mo-1,da); return (d.getFullYear()===y && d.getMonth()===mo-1 && d.getDate()===da) ? d : null; };
 const iso = d => d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}` : '';
 const dmy = d => d ? `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}` : '';
 const ymdDot = d => d ? `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}` : '';
@@ -476,12 +478,13 @@ const isStart = t => /\((ВС|МС|МР)\)/.test(t||'') || /соревнован
 const norm = s => String(s||'').trim().toLowerCase();
 const rowKey = r => [r.type,r.location,r.discipline,r.result].map(norm).join('|');
 const cityLabel = v => v==='-' ? '—' : (v||'');
+/* Список ключей сортируется один раз при старте, а не на каждый вызов typeColor */
+const COLOR_KEYS_SORTED = [...COLOR_KEYS].sort((a,b)=>b[0].length-a[0].length);
 function typeColor(t){
   const s=String(t||'').trim();
   const exact=EXACT_COLORS[s.toLowerCase()];
   if(exact) return exact;
-  const keys=[...COLOR_KEYS].sort((a,b)=>b[0].length-a[0].length);
-  for(const [k,c] of keys) if(s.includes(k)) return c;
+  for(const [k,c] of COLOR_KEYS_SORTED) if(s.includes(k)) return c;
   return '#3498db';
 }
 function shortType(t){
@@ -496,9 +499,9 @@ function flexDate(v){
   if(v instanceof Date && !isNaN(v)) return new Date(v.getFullYear(),v.getMonth(),v.getDate());
   if(typeof v==='number'){ const d=new Date(Math.round((v-25569)*DAY)); return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); }
   const s=String(v).trim(); let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if(m) return new Date(+m[1],+m[2]-1,+m[3]);
+  if(m){ const d=new Date(+m[1],+m[2]-1,+m[3]); return (d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3])?d:null; }
   m=s.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})/);
-  if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+  if(m){ const d=new Date(+m[3],+m[2]-1,+m[1]); return (d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1])?d:null; }
   return null;
 }
 
@@ -515,7 +518,7 @@ function undo(){
   const u = undoStack.pop(); if(!u){ toast('Нечего отменять','warn'); return; }
   const s = JSON.parse(u.snap);
   state.athlete=s.athlete; state.sport=s.sport; state.year=s.year; state.rows=s.rows;
-  syncHeaderInputs(); renderAll(); save();
+  _valCache=null; syncHeaderInputs(); renderAll(); save();
   toast('Отменено: '+u.label,'ok');
 }
 
@@ -527,7 +530,12 @@ function save(){
       if(empty){ localStorage.removeItem(LS_KEY); $('saveText').textContent='Пустой план'; return; }
       localStorage.setItem(LS_KEY, JSON.stringify(state));
       const t=new Date(); $('saveText').textContent = 'Сохранено · '+pad(t.getHours())+':'+pad(t.getMinutes());
-    }catch(e){ $('saveText').textContent = 'Не удалось сохранить'; }
+    }catch(e){
+      /* Переполнение quota или заблокированный localStorage — предупреждаем явно */
+      $('saveText').textContent = 'Не сохраняется';
+      const quota = e && (e.name==='QuotaExceededError' || e.code===22 || e.code===1014);
+      toast(quota ? 'Хранилище браузера переполнено — экспортируйте план в .xlsx и очистите старые данные' : 'Браузер запретил автосохранение — экспортируйте план в файл','err');
+    }
   }, 300);
 }
 function load(){
@@ -540,6 +548,7 @@ function load(){
       state.sport = typeof s.sport==='string' ? s.sport : '';
       state.year = Number.isFinite(s.year) ? s.year : state.year;
       state.rows = s.rows.filter(r=>r&&r.id&&!isHome(r.type));
+      _valCache=null;
     }
   }catch(e){}
 }
@@ -557,6 +566,7 @@ function toast(msg, kind, actionLabel, actionFn){
   function kill(){ clearTimeout(tm); t.classList.add('out'); setTimeout(()=>t.remove(),260); }
   while(box.children.length>3) box.firstChild.remove();
 }
+let modalCount = 0, lastFocusedBeforeModal = null;
 function confirmModal(title, text, okLabel, onOk){
   const sc=document.createElement('div'); sc.className='scrim';
   sc.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
@@ -564,9 +574,33 @@ function confirmModal(title, text, okLabel, onOk){
     <div class="modal-btns"><button class="btn btn-ghost" data-x>Отмена</button>
     <button class="btn btn-red" data-ok>${esc(okLabel)}</button></div></div>`;
   document.body.appendChild(sc);
-  const close=()=>{ document.removeEventListener('keydown',onKey); sc.remove(); };
-  const onKey=e=>{ if(e.key==='Escape') close(); };
-  document.addEventListener('keydown',onKey);
+  /* блокируем скролл фона на время модального окна */
+  if(!modalCount) lastFocusedBeforeModal = document.activeElement;
+  modalCount++;
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  const dlg = sc.querySelector('.modal');
+  const focusables = () => [...dlg.querySelectorAll('button')];
+  const onKey=e=>{
+    if(e.key==='Escape'){ e.preventDefault(); close(); return; }
+    if(e.key==='Tab'){ /* ловушка фокуса внутри диалога */
+      const f=focusables(); if(!f.length) return;
+      const i=f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey?-1:1) + f.length) % f.length].focus();
+    }
+  };
+  function close(){
+    document.removeEventListener('keydown',onKey,true);
+    sc.remove();
+    modalCount--;
+    if(!modalCount){
+      document.body.style.overflow = prevOverflow;
+      if(lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
+  }
+  document.addEventListener('keydown',onKey,true);
   sc.addEventListener('click',e=>{ if(e.target===sc) close(); });
   sc.querySelector('[data-x]').onclick=close;
   sc.querySelector('[data-ok]').onclick=()=>{ close(); onOk(); };
@@ -574,6 +608,7 @@ function confirmModal(title, text, okLabel, onOk){
 }
 
 function sortRows(){
+  _valCache = null; /* порядок строк влияет на номера в проблемах — сбрасываем кеш */
   const idx = new Map(state.rows.map((r,i)=>[r.id,i]));
   state.rows.sort((a,b)=>{
     const x=pISO(a.start), y=pISO(b.start);
@@ -619,13 +654,18 @@ function mergeAdjacent(withUndo){
       }
     }
   }
+  if(count) _valCache = null; /* состав строк изменился — сбрасываем кеш валидации */
   if(count){
     toast(`Объединено подряд идущих «${mergedName}»: ${count+1} → 1`,'ok', withUndo?'Отменить':null, withUndo?undo:null);
   }
   return {count, survivor};
 }
 
+let _valCache = null, _valKey = '';
+function valKey(){ return state.year+'\u0001'+state.rows.map(r=>[r.id,r.start,r.end,r.type,r.location].join('\u0002')).join('\u0003'); }
 function validate(){
+  const key=valKey();
+  if(_valCache && key===_valKey) return _valCache;   /* один пересчёт на изменение данных */
   const y=state.year, jan=new Date(y,0,1), dec=new Date(y,11,31);
   const flags=new Map(); const issues=[];
   const F=id=>{ if(!flags.has(id)) flags.set(id,{tags:[],titles:[]}); return flags.get(id); };
@@ -634,7 +674,7 @@ function validate(){
   state.rows.forEach((r,i)=>{
     if(!r.type || !EVENTS.includes(r.type)){
       offCount++;
-      add(r.id,'меропр.✕',`Строка ${i+1}: мероприятие не выбрано из справочника`);
+      add(r.id,'мероприятие✕',`Строка ${i+1}: мероприятие не выбрано из справочника`);
       issues.push({id:r.id,msg:`Строка ${i+1}: выберите мероприятие`});
     }
     if(!r.location || !CITIES.includes(r.location)){
@@ -643,23 +683,25 @@ function validate(){
       issues.push({id:r.id,msg:`Строка ${i+1}: выберите место проведения`});
     }
     const a=pISO(r.start), b=pISO(r.end);
-    if(!a||!b){ add(r.id,'даты',`Строка ${i+1}: не заполнены даты`); issues.push({id:r.id,msg:`Строка ${i+1}: не заполнены даты`}); return; }
+    if(!a||!b){ add(r.id,'даты',`Строка ${i+1}: не заполнены или некорректны даты`); issues.push({id:r.id,msg:`Строка ${i+1}: не заполнены или некорректны даты`}); return; }
     if(b<a){ add(r.id,'даты',`Строка ${i+1}: завершение раньше начала`); issues.push({id:r.id,msg:`Строка ${i+1}: завершение раньше начала`}); return; }
     if(a<jan||b>dec){ add(r.id,'вне года',`Строка ${i+1}: период вне ${y} года`); issues.push({id:r.id,msg:`Строка ${i+1}: период вне года плана`}); return; }
     valid.push({id:r.id, a, b, r, n:i+1});
   });
   valid.sort((x,z)=>x.a-z.a||x.b-z.b);
   let pairs=0, dups=0;
+  /* Окно пересекающихся интервалов вместо вложенного цикла по всем j */
+  let winStart=0;
   for(let i=0;i<valid.length;i++){
     const cur=valid[i];
-    for(let j=i+1;j<valid.length;j++){
+    if(winStart<=i) winStart=i+1;
+    while(winStart<valid.length && valid[winStart].a<=cur.b) winStart++;
+    for(let j=i+1;j<winStart;j++){
       const nx=valid[j];
-      if(nx.a<=cur.b){
-        pairs++;
-        add(cur.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
-        add(nx.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
-        if(j===i+1) issues.push({id:nx.id,msg:`Пересечение строк ${cur.n} и ${nx.n}`});
-      } else break;
+      pairs++;
+      add(cur.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
+      add(nx.id,'пересечение',`Строки ${cur.n} и ${nx.n}: пересечение периодов`);
+      if(j===i+1) issues.push({id:nx.id,msg:`Пересечение строк ${cur.n} и ${nx.n}`});
     }
     if(i<valid.length-1){
       const nx=valid[i+1];
@@ -672,7 +714,9 @@ function validate(){
       }
     }
   }
-  return {flags, issues, pairs, dups, offCount, errCount:issues.length};
+  _valCache = {flags, issues, pairs, dups, offCount, errCount:issues.length};
+  _valKey = key;
+  return _valCache;
 }
 
 function refreshValidation(){
@@ -1079,7 +1123,7 @@ function renderStats(){
 function addRow(){
   pushUndo('добавление периода');
   const r={id:uid(), start:'', end:'', location:'', type:'', discipline:'', result:''};
-  state.rows.push(r); renderAll(); save();
+  state.rows.push(r); _valCache=null; renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${r.id}"]`);
   if(tr){
     tr.scrollIntoView({block:'center',behavior:'smooth'});
@@ -1090,7 +1134,7 @@ function addRow(){
 function delRow(id){
   const i=state.rows.findIndex(r=>r.id===id); if(i<0) return;
   pushUndo('удаление периода');
-  state.rows.splice(i,1);
+  state.rows.splice(i,1); _valCache=null;
   renderAll(); save();
   toast('Период №'+(i+1)+' удалён — это время снова дома','ok','Отменить',undo);
 }
@@ -1099,7 +1143,7 @@ function dupRow(id){
   pushUndo('дублирование периода');
   const src=state.rows[i];
   const copy={...src, id:uid()};
-  state.rows.splice(i+1,0,copy); renderAll(); save();
+  state.rows.splice(i+1,0,copy); _valCache=null; renderAll(); save();
   const tr=document.querySelector(`#tbody tr[data-id="${copy.id}"]`); if(tr){ tr.scrollIntoView({block:'center',behavior:'smooth'}); flashRow(tr); }
   toast('Период продублирован — измените даты или мероприятие','warn');
 }
@@ -1139,8 +1183,16 @@ function exportXlsx(){
     ['Фамилия', state.athlete||'', 'Вид спорта', state.sport||''],
     ['№ п/п','Дата начала','Дата завершения','Место проведения','Мероприятие','Дисциплина','Планируемый результат (место)']
   ];
-  state.rows.forEach((r,i)=>aoa.push([i+1, dmy(pISO(r.start)), dmy(pISO(r.end)), r.location||'', r.type||'', r.discipline||'', r.result||'']));
-  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  state.rows.forEach((r,i)=>aoa.push([i+1, pISO(r.start), pISO(r.end), r.location||'', r.type||'', r.discipline||'', r.result||'']));
+  const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true});
+  /* Даты — настоящими ячейками-датами, чтобы в Excel их можно было сортировать и фильтровать */
+  const dateFmt='DD.MM.YYYY';
+  ['B','C'].forEach(col=>{
+    for(let row=2; row<=state.rows.length+1; row++){
+      const ref=col+row, c=ws[ref];
+      if(c && c.t==='d'){ c.z=dateFmt; }
+    }
+  });
   ws['!cols']=[{wch:10},{wch:18},{wch:16},{wch:28},{wch:46},{wch:13},{wch:24}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'План');
   const name=safeName(state.athlete)+' план мероприятий '+ymdDot(new Date())+'.xlsx';
@@ -1174,41 +1226,73 @@ function importXlsx(file){
           m=s.match(/^\s*вид спорта\s*[:\-]\s*(.+)$/i); if(m&&!sport) sport=m[1].trim();
         });
       });
-      const head=(aoa[headerIdx>=0?headerIdx:0]||[]).join('|');
-      const timeline=/ФИО|Фамилия/i.test(head)&&aoa.some(r=>r&&r.length>=11&&flexDate(r[5])&&flexDate(r[6]));
+      const head=(aoa[headerIdx>=0?headerIdx:0]||[]).map(c=>String(c??'')).join('|');
+      /* Колонки ищем по заголовкам, а не по фиксированным индексам —
+         иначе любой лишний столбец в timeline-файле сдвигает все данные. */
+      const findCol = (row, tests) => {
+        if(!row) return -1;
+        for(let i=0;i<row.length;i++){
+          const s=norm(row[i]);
+          if(s && tests.some(t=>t.test(s))) return i;
+        }
+        return -1;
+      };
+      let colMap=null;
+      if(/фио|фамилия/i.test(head)){
+        const hr = headerIdx>=0 ? aoa[headerIdx] : aoa[0];
+        const cs=findCol(hr,[/дата.*начал/,/начало.*(мероприятия|периода)/]);
+        const ce=findCol(hr,[/дата.*заверш/,/окончани/,/дата.*оконч/]);
+        const cty=findCol(hr,[/^наименование/,/мероприяти/,/соревнован/]);
+        if(cs>=0 && ce>=0 && cty>=0){
+          colMap={ start:cs, end:ce, loc:findCol(hr,[/место/,/город/]), type:cty,
+                   disc:findCol(hr,[/дисциплин/]), res:findCol(hr,[/результат/]),
+                   ath:findCol(hr,[/фио|фамилия/]), sport:findCol(hr,[/вид спорта/]) };
+        }
+      }
+      const timeline=!!colMap;
       const startIdx = headerIdx>=0 ? headerIdx+1 : (timeline?1:0);
       const rows=[]; let homeSkipped=0;
+      const cell=(r,i)=> i>=0 ? String(r[i]??'').trim() : '';
       for(let i=startIdx;i<aoa.length;i++){
         const r=aoa[i]; if(!r) continue;
         if(r.some(c=>/дата\s*начала|наименование соревнований|планируемый результат/i.test(String(c||'')))) continue;
-        const s=timeline?flexDate(r[5]):flexDate(r[1]);
-        const e=timeline?flexDate(r[6]):flexDate(r[2]);
-        const loc=String((timeline?r[7]:r[3])??'').trim();
-        const typ=String((timeline?r[8]:r[4])??'').trim();
+        const s=timeline?flexDate(r[colMap.start]):flexDate(r[1]);
+        const e=timeline?flexDate(r[colMap.end]):flexDate(r[2]);
+        const loc=timeline?cell(r,colMap.loc):cell(r,3);
+        const typ=timeline?cell(r,colMap.type):cell(r,4);
         if(!s&&!e&&!typ) continue;
         if(isHome(typ)){ homeSkipped++; continue; }
-        if(timeline&&!athlete&&r[1]) athlete=String(r[1]).trim();
-        if(timeline&&!sport&&r[2]) sport=String(r[2]).trim();
+        if(timeline){
+          if(!athlete && colMap.ath>=0) athlete=cell(r,colMap.ath);
+          if(!sport && colMap.sport>=0) sport=cell(r,colMap.sport);
+        }
         rows.push({id:uid(), start:iso(s), end:iso(e), location:loc, type:typ,
-          discipline:String((timeline?r[9]:r[5])??'').trim(), result:String((timeline?r[10]:r[6])??'').trim()});
+          discipline:timeline?cell(r,colMap.disc):cell(r,5), result:timeline?cell(r,colMap.res):cell(r,6)});
       }
       if(!rows.length){
         toast(homeSkipped? 'В файле только домашняя подготовка — она проставляется автоматически' : 'В файле не найдено строк с данными','err');
         return;
       }
-      pushUndo('импорт файла');
-      state.rows=rows;
-      state.athlete=athlete; state.sport=sport;
-      const first=rows.map(r=>pISO(r.start)).filter(Boolean).sort((a,b)=>a-b)[0];
-      if(first) state.year=first.getFullYear();
-      const m=mergeAdjacent(false);
-      syncHeaderInputs(); renderAll(); save();
-      const off=state.rows.filter(r=>!EVENTS.includes(r.type)||!CITIES.includes(r.location)).length;
-      let msg='Импортировано периодов: '+state.rows.length;
-      if(homeSkipped) msg+=' · строк «дома» пропущено: '+homeSkipped;
-      if(m.count) msg+=' · дублей объединено: '+m.count;
-      if(off) msg+=' · требуют выбора из справочника: '+off;
-      toast(msg, off?'warn':'ok','Отменить',undo);
+      const applyImport=()=>{
+        pushUndo('импорт файла');
+        state.rows=rows;
+        state.athlete=athlete; state.sport=sport;
+        _valCache=null;
+        const first=rows.map(r=>pISO(r.start)).filter(Boolean).sort((a,b)=>a-b)[0];
+        if(first) state.year=first.getFullYear();
+        const m=mergeAdjacent(false);
+        syncHeaderInputs(); renderAll(); save();
+        const off=state.rows.filter(r=>!EVENTS.includes(r.type)||!CITIES.includes(r.location)).length;
+        let msg='Импортировано периодов: '+state.rows.length;
+        if(homeSkipped) msg+=' · строк «дома» пропущено: '+homeSkipped;
+        if(m.count) msg+=' · дублей объединено: '+m.count;
+        if(off) msg+=' · требуют выбора из справочника: '+off;
+        toast(msg, off?'warn':'ok','Отменить',undo);
+      };
+      /* Не затираем непустой план молча — спрашиваем подтверждение */
+      if(state.rows.length || state.athlete || state.sport){
+        confirmModal('Заменить текущий план?','В плане уже есть данные: '+state.rows.length+' период(ов). Импорт полностью заменит их — действие можно отменить сразу после импорта.','Заменить',applyImport);
+      } else applyImport();
     }catch(e){ toast('Не удалось разобрать файл: '+e.message,'err'); }
   };
   rd.onerror=()=>toast('Не удалось прочитать файл','err');
@@ -1267,12 +1351,30 @@ function init(){
   $('fileImport').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) importXlsx(f); e.target.value=''; });
 
   document.addEventListener('keydown',e=>{
+    /* пока открыто модальное окно — глобальные хоткеи не срабатывают */
+    if(document.querySelector('.scrim')) return;
     const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName);
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); exportXlsx(); }
     else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); addRow(); }
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){ e.preventDefault(); undo(); }
   });
   window.addEventListener('resize',()=>renderPreview());
+
+  /* Предупреждение при закрытии вкладки, если автосохранение не удалось */
+  window.addEventListener('beforeunload',e=>{
+    if(saveTimer || !$('saveText').textContent.startsWith('Сохранено')){ e.preventDefault(); e.returnValue=''; }
+  });
+
+  /* Статус загрузки библиотеки XLSX (CDN): без неё импорт/экспорт недоступны */
+  const xlsxScript=document.querySelector('script[src*="xlsx"]');
+  const xlsxFailed=()=>{
+    $('saveText').textContent='Без Excel: офлайн';
+    toast('Библиотека XLSX не загружена — импорт и экспорт будут недоступны без интернета. Попробуйте перезагрузить страницу.','warn');
+  };
+  if(typeof XLSX==='undefined'){
+    if(xlsxScript){ xlsxScript.addEventListener('error',xlsxFailed); }
+    else xlsxFailed();
+  }
 }
 document.addEventListener('DOMContentLoaded',init);
 })();
